@@ -72,8 +72,8 @@ For preprod, put your Demeter Blockfrost key and a **test** wallet mnemonic in `
 
 End-to-end run:
 
-- [Lock](https://preprod.cardanoscan.io/transaction/d5aa2caf060b7601d98ab2d25ded0312bcc8894db827c9522e876c49b1104000)
-- [Claim](https://preprod.cardanoscan.io/transaction/eacb234a7bbc36b21278063942053f861046aa2c6613b96a5feb1aa37a1bf14f)
-- [Recover](https://preprod.cardanoscan.io/transaction/3ff73679b7d212143719e21aa82b6f0b0d78cee70bf53212a1ad8e76caaa381b)
+- [Lock](https://preprod.cardanoscan.io/transaction/9b69480cf9d81773640ba2a5e4957d293d50ed2f8d11f4e40c6221fb8c77e5e7)
+- [Claim](https://preprod.cardanoscan.io/transaction/98eb1f3fbc0d208fdecf8391cc8b3c3c4f5a3b3260b763371c9dcaa3df650efe)
+- [Recover](https://preprod.cardanoscan.io/transaction/eef15ecbbad0044af92140a1411d655c5c8e2bfcc6de7e6904999e4144f34fdc)
 
 To repeat it, set up `off-chain/.env.local`, then run from `off-chain/`: `npm run bundle-blueprint && npx tsx scripts/preprod.ts`
