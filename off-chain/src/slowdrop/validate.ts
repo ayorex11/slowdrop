@@ -9,8 +9,20 @@ const FEE_PER_RECIPIENT_LOVELACE: Lovelace = 200_000n;
 // Cheap shape check; the real address parsing happens when we build the transaction.
 const ADDRESS = /^addr(_test)?1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$/;
 
-export function validateCampaign(c: CampaignInput, walletBalance: Lovelace): CheckResult[] {
-  const scheduleOk = c.startMs < c.endMs && c.endMs < c.recoveryMs;
+/**
+ * `nowMs` is injectable so tests can use fixed dates. Production callers leave
+ * it out. Pass 0 only in tests or scripts that need a campaign whose recovery
+ * date has already passed.
+ */
+export function validateCampaign(
+  c: CampaignInput,
+  walletBalance: Lovelace,
+  nowMs: number = Date.now(),
+): CheckResult[] {
+  const orderOk = c.startMs < c.endMs && c.endMs < c.recoveryMs;
+  // Without this, an organizer could lock rewards and recover them immediately.
+  const recoveryFutureOk = c.recoveryMs > nowMs;
+  const scheduleOk = orderOk && recoveryFutureOk;
 
   const total = c.recipients.reduce((sum, r) => sum + r.amount, 0n);
   const needed =
@@ -27,7 +39,9 @@ export function validateCampaign(c: CampaignInput, walletBalance: Lovelace): Che
       passed: scheduleOk,
       message: scheduleOk
         ? undefined
-        : "Start must be before End, and the recovery date must be after End.",
+        : !orderOk
+          ? "Start must be before End, and the recovery date must be after End."
+          : "The recovery date must be in the future.",
     },
     {
       id: "funded",

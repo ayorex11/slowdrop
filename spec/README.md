@@ -23,3 +23,5 @@ against: if the code and the spec disagree, one of them is wrong.
 
 - [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
   generated project. Replace it with your own protocol's spec.
+- [`vesting.md`](vesting.md): how SlowDrop uses the ContractsLibrary vesting
+  contract, and the extra rules our off-chain code enforces (draft).

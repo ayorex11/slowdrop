@@ -15,8 +15,10 @@ const good = {
   ],
 };
 const BALANCE = 1_000_000_000n;
-const passed = (c: typeof good, bal = BALANCE) =>
-  Object.fromEntries(validateCampaign(c, bal).map((r) => [r.id, r.passed]));
+const NOW = 0; // fixed clock; the dates in `good` are small numbers
+
+const passed = (c: typeof good, bal = BALANCE, now = NOW) =>
+  Object.fromEntries(validateCampaign(c, bal, now).map((r) => [r.id, r.passed]));
 
 describe("validateCampaign", () => {
   it("passes a good campaign", () => {
@@ -38,5 +40,18 @@ describe("validateCampaign", () => {
   it("fails on a malformed address", () => {
     const bad = { ...good, recipients: [{ address: "not-an-address", amount: 100_000_000n }] };
     expect(passed(bad).noLeftover).toBe(false);
+  });
+  it("fails when the recovery date is in the past", () => {
+    expect(passed(good, BALANCE, 5_000).schedule).toBe(false);
+  });
+  it("fails when the recovery date is exactly now", () => {
+    expect(passed(good, BALANCE, 3_000).schedule).toBe(false);
+  });
+  it("passes when the recovery date is one millisecond in the future", () => {
+    expect(passed(good, BALANCE, 2_999).schedule).toBe(true);
+  });
+  it("uses the real clock by default", () => {
+    const stale = validateCampaign(good, BALANCE); // dates are in 1970
+    expect(stale.find((r) => r.id === "schedule")?.passed).toBe(false);
   });
 });

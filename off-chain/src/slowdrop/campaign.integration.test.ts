@@ -64,6 +64,8 @@ async function newWallet(provider: YaciProvider) {
       },
       organizer.address,
       1_000_000_000n,
+      0,
+      0, 
     );
     const lock = await txBuilder.build(batch, { payer: organizer.wallet });
     await organizer.wallet.submitTx(await organizer.wallet.signTx(lock.tx));

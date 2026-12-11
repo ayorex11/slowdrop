@@ -27,8 +27,9 @@ export function campaignBatches(
   organizerAddress: string,
   walletBalance: Lovelace,
   networkId = 0,
+  nowMs: number = Date.now(), // tests/scripts only: pass 0 to allow a past recovery date
 ) {
-  const failed = validateCampaign(campaign, walletBalance).filter((c) => !c.passed);
+  const failed = validateCampaign(campaign, walletBalance, nowMs).filter((c) => !c.passed);
   if (failed.length > 0) throw new Error(failed.map((c) => c.message).join(" "));
 
   const locker = { kind: "key" as const, hash: keyHashOf(organizerAddress) };
@@ -56,7 +57,15 @@ export function claimPosition(position: ChainPosition, validFrom: number) {
   return claimParts({ vestingUtxo: position.utxo, datum: position.datum, validFrom });
 }
 
-/** Organizer only, after the recovery date. */
+/**
+ * Organizer only, strictly after the recovery date.
+ * validFrom is POSIX milliseconds (the lower bound of the transaction's validity).
+ * The library's builder accepts validFrom === recoveryTime, but the on-chain
+ * specification requires strictly after, so we enforce that here.
+ */
 export function recoverPosition(position: ChainPosition, validFrom: number) {
+  if (validFrom <= position.recoveryMs) {
+    throw new Error("Recovery must be strictly after the recovery date");
+  }
   return cancelParts({ vestingUtxo: position.utxo, datum: position.datum, validFrom });
 }

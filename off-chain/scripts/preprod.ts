@@ -77,7 +77,7 @@ async function waitFor(ok: (found: Awaited<ReturnType<typeof findPositions>>) =>
 }
 
 const [first] = campaignBatches(claimable, address, balance);
-const [second] = campaignBatches(expired, address, balance);
+const [second] = campaignBatches(expired, address, balance, 0, 0);
 await send("Lock", [...first, ...second] as typeof first);
 
 const locked = await waitFor((f) =>
