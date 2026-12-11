@@ -8,14 +8,14 @@ const H = 470;
 const LOGO = { x: 450, y: 82 };
 const DRIFT = 45;
 
-interface Coin { x: number; y: number; r: number; label: string; period: number; phase: number }
+interface Coin { x: number; y: number; r: number; img: string; name: string; period: number; phase: number }
 const COINS: Coin[] = [
-  { x: 172, y: 212, r: 29, label: "₳", period: 11, phase: 0.1 },
-  { x: 252, y: 290, r: 26, label: "M", period: 13, phase: 0.55 },
-  { x: 118, y: 356, r: 32, label: "D", period: 9.5, phase: 0.3 },
-  { x: 722, y: 198, r: 27, label: "S", period: 12, phase: 0.8 },
-  { x: 792, y: 274, r: 28, label: "I", period: 14, phase: 0.2 },
-  { x: 742, y: 362, r: 33, label: "W", period: 10, phase: 0.65 },
+  { x: 172, y: 212, r: 29, img: "/coins/a.png", name: "A token", period: 11, phase: 0.1 },
+  { x: 252, y: 290, r: 26, img: "/coins/m.png", name: "M token", period: 13, phase: 0.55 },
+  { x: 118, y: 356, r: 32, img: "/coins/butterfly.png", name: "Butterfly token", period: 9.5, phase: 0.3 },
+  { x: 722, y: 198, r: 27, img: "/coins/bull.png", name: "Bull token", period: 12, phase: 0.8 },
+  { x: 792, y: 274, r: 28, img: "/coins/s.png", name: "S token", period: 14, phase: 0.2 },
+  { x: 742, y: 362, r: 33, img: "/coins/ada.png", name: "ADA", period: 10, phase: 0.65 },
 ];
 
 function pathFor(cx: number, cy: number) {
@@ -88,12 +88,24 @@ export function CardanoConstellation() {
           );
         })}
         {COINS.map((c, i) => (
-          <g key={`c${i}`} ref={(el) => { coinRefs.current[i] = el; }}>
+          <g key={`c${i}`} ref={(el) => { coinRefs.current[i] = el; }} data-testid={`home-coin-${i}`}>
             <circle cx={c.x} cy={c.y} r={c.r + 6} fill="#2F62FF" opacity="0.55" filter="url(#sd-coin-glow)" />
-            <circle cx={c.x} cy={c.y} r={c.r} fill="url(#sd-coin-fill)" stroke="rgba(214,226,255,0.85)" strokeWidth="1.5" />
-            <text x={c.x} y={c.y} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize={c.r * 0.78} fontWeight={700} style={{ fontFamily: "var(--font-heading)" }}>
-              {c.label}
-            </text>
+            <clipPath id={`sd-coin-clip-${i}`}>
+              <circle cx={c.x} cy={c.y} r={c.r} />
+            </clipPath>
+            <circle cx={c.x} cy={c.y} r={c.r} fill="url(#sd-coin-fill)" />
+            <image
+              href={c.img}
+              x={c.x - c.r}
+              y={c.y - c.r}
+              width={c.r * 2}
+              height={c.r * 2}
+              clipPath={`url(#sd-coin-clip-${i})`}
+              preserveAspectRatio="xMidYMid slice"
+            >
+              <title>{c.name}</title>
+            </image>
+            <circle cx={c.x} cy={c.y} r={c.r} fill="none" stroke="rgba(214,226,255,0.6)" strokeWidth="1" />
           </g>
         ))}
       </svg>

@@ -1,60 +1,66 @@
-# Slowdrop: Linear Vesting Payouts on Cardano (Frontend)
+# SlowDrop: Brand, Hover and "How it works" Update
 
-An organizer locks ADA or a native token for many recipients. The funds unlock gradually over time and recipients claim whatever has unlocked.
-This build is frontend only. Chain actions are simulated behind one service file so real Cardano transactions can be added later without changing any screen.
+This update changes the existing Slowdrop app. It adds the new logo and wordmark, calmer hover behaviour, bigger home coins in a wide arc, and a "How it works" section with a tutorial button.
+Existing screens and flows stay the same. Only the items below change, in this order: 1 to 5.
 
 ## Who it's for
-- **Organizers** (teams, DAOs, companies) who pay out rewards, salaries or grants over time.
-- **Recipients** who want to watch their share unlock live and claim it.
-- **Your teammate**, who will later swap the simulated chain actions for real transactions.
+- New visitors who need to understand the app quickly (the How it works steps and the tutorial).
+- Organizers and recipients who already use the app (the brand and hover polish).
 
 ## Core features and experience
-- **Home / Connect wallet** (matches screenshot 1): a large glowing Cardano logo that pulses slowly, 6 token coins linked to it by flowing light streams and drifting back and forth, the headline "Slow, steady payouts on Cardano", a tagline, Lace / Eternl / Vespr wallet buttons with a "Detected / Install" label, and the line "Running on the Cardano preprod test network". The header shows "Not connected · Preprod".
-- **Create campaign** (screenshot 2): campaign name, schedule (Linear, or Linear plus cliff with an extra cliff date), asset (ADA or a native token), start and end dates, and recipients (address + amount, with add/remove rows or Upload CSV). Each recipient's share is shown as a %. A side panel shows three checks: "Schedule is valid", "Fully funded" and "No leftover funds". The "Lock N ₳" button works only when all three pass.
-- **Receive** (screenshot 3): campaign name, organizer and end date, a "Live" badge, and a large unlocked counter that updates every second with 3 decimals. Below it are a progress bar, Total / Claimed / Claimable now, and a "Claim N ₳" button. A side panel describes the schedule.
-- **Manage** (screenshot 4): "Your campaigns" lists each campaign with its recipient count, locked amount, % unlocked bar and a "Cancel · recover N ₳" button (with a confirmation step). A "New campaign" button is at the top. A Summary panel shows locked in contracts, unlocked so far and recoverable by you.
-- **Header**: Slowdrop logo, Create / Receive / Manage tabs, and a wallet pill showing the short address, balance and a green dot. Clicking the pill opens a glass dropdown with Disconnect wallet, Log out and Account settings. It closes on an outside click or Escape. There is also a light/dark toggle, which is remembered.
-- **Account settings** (a different layout from the other pages): a left sidebar with Profile, Connected accounts and Preferences, and a wide right panel.
-  - **Profile:** the short wallet address with a copy button, the Preprod tag and a display name (saved in this browser).
-  - **Connected accounts:** email account sign-in, and a Google row with "Connect Google" or "Connected as name@gmail.com · Disconnect". If that sign-in isn't configured, it shows "Not configured" and stays disabled.
-  - **Preferences:** a light/dark toggle and a reduce-motion toggle.
-  - **Danger area:** Disconnect wallet and Log out.
-- **Optional account layer**: email + password and Google sign-in, used to save the profile and campaign names. If no sign-in keys are set, all sign-in controls are hidden or disabled, and the app works fully with the wallet only. Every chain action always needs the wallet.
+1. **Logo and name in the header**
+   - The uploaded SlowDrop drop symbol sits before the name, about 32px tall. It also becomes the browser tab icon.
+   - The name is live text, "SlowDrop", in a geometric sans at medium weight. It is light in dark mode (#EEF3FF) and navy in light mode (#0B1533).
+   - The "o" in "Drop" is replaced by the Cardano-style dot mark in accent blue (#2F62FF dark, #0033AD light), at letter height. This matches your wordmark image.
+2. **Hover behaviour (whole site)**
+   - Cards and panels zoom gently to 1.02 over 1s, ease-in-out, with the glow brightening gradually. They return at the same speed, and nothing snaps.
+   - Buttons and clickable items react in 200ms:
+     - hover: lift 2px, scale 1.02 and a brighter glow
+     - main buttons: a lighter blue and one light sweep
+     - outline buttons: a blue border and faint blue fill
+     - tabs: a soft blue pill
+     - pressed: shrink to 0.98
+     - keyboard focus: a 2px blue outline
+     - disabled: half faded, with no hover
+   - A button inside a card reacts on its own, and the card doesn't jump.
+   - Hover effects only apply on devices with a mouse.
+3. **Home coins**
+   - 6 coins sit in a wide arc, 3 on each side of the Cardano logo. Each is 84 to 108px, bigger than now.
+   - The glowing curved streams, the flowing dots and the slow drift (about 50px toward the logo and back, 9 to 14s, different timing per coin) all stay.
+   - Coins and streams never cover the headline, tagline or wallet buttons. Smaller screens show fewer, smaller coins.
+   - Your 6 coin images are not uploaded yet. The new layout is built now with the current coin artwork, and each coin switches to your image as soon as you upload them.
+4. **How it works + Tutorial** (on Home, below the wallet buttons)
+   - The section has the eyebrow "How it works", the heading "Four simple steps" and a toggle: "Creating a Payment" (default) / "Receiving a Payment".
+   - The toggle has a sliding highlight and works by keyboard.
+   - Four glass step cards sit in a row: 2×2 on tablet, 1 column on phone. Each card has a numbered circle, a title and one sentence, with your exact texts.
+   - Switching the toggle rewrites the card text: the old text fades and slides out (200ms), and the new text slides in card by card (70ms apart). The numbers and card heights stay put.
+   - A new "How it works" header tab comes after Manage. From any page it goes to Home and smooth-scrolls to the section. It is highlighted while the section is on screen.
+   - A floating "Tutorial" pill with a play icon sits bottom-right, in blue with a soft glow.
+     - It opens your YouTube link in a new tab. You paste the link into a single clearly commented setting.
+     - While that setting is empty, the button scrolls to How it works instead.
+     - The button shows on every page, but hides while the section is already on screen.
+5. **Profile menu + Account settings**: this already exists and matches your description. The dropdown has Disconnect wallet, Log out and Account settings, and closes on an outside click or Escape. The settings page has the sidebar layout, Profile, Connected accounts, Preferences and the bottom buttons. It is only checked and kept consistent with the new hover and brand styles.
 
 ## User flow
-1. Open the app and pick Lace, Eternl or Vespr. A simulated wallet connects with a demo Preprod address and balance, then the app opens on Receive.
-2. **Organizer:** go to Create, fill in the details and recipients (or upload a CSV), wait for the checks to pass, then Lock. The campaign appears in Manage, where it can be cancelled to recover the funds that haven't unlocked yet.
-3. **Recipient:** go to Receive, watch the counter rise and press Claim. Claimed goes up and Claimable resets to 0, then keeps rising.
-4. Use the profile menu to disconnect the wallet (returns to Home and keeps any sign-in), log out (ends the sign-in and disconnects the wallet) or open Account settings.
+1. A visitor lands on Home and sees the logo, the coins and the wallet buttons. Below that is How it works, where the toggle switches between the organizer and recipient steps.
+2. The "How it works" tab or the Tutorial button takes anyone there (or to the video, once the link is set) from any page.
+3. Everything else (create, receive, manage, settings) works as before.
 
 ## UI/UX feel
-- A cobalt Cardano look with glass cards (14px blur, glowing edge), soft blue glow coming from the top-right and bottom-left, Space Grotesk headings and Inter body text, using your exact dark and light colours.
-- 7 faint Cardano icons drift slowly behind every page and stay fixed while scrolling.
-- Page content pops in when the app first loads and on every tab change: a fade, a 16px rise and a slight scale-up, with cards following one another. The header doesn't animate.
-- **Cards and panels:** on hover they slowly zoom to 1.05 and their glow brightens. They grow over 2s and return over 1s. Hovering a button inside a card doesn't make the card jump.
-- **Buttons:** quick 200ms feedback, as in your spec:
-  - Main buttons get a lift and a light sweep.
-  - Outline buttons get a blue border and fill.
-  - Tabs get a blue pill, stronger on the active tab.
-  - Wallet buttons lift and glow.
-  - Every button also has pressed, keyboard focus and disabled states.
-- Hover effects only apply on devices with a mouse. Turning on reduced motion (the system setting or the in-app toggle) switches off the movement and keeps only colour changes.
+- Same cobalt glass look, now with the SlowDrop brand. Hover is calmer: cards drift gently and buttons feel quick.
+- Works in light and dark mode.
+- With reduced motion on (system setting or in-app toggle), these are switched off: drifting, coin movement, logo pulse, lift, zoom and sliding text. Simple fades stay.
 
 ## Implementation phases
-- **Phase 1 (MVP, built now):** all screens above, the header and profile menu, Account settings, the theme and reduce-motion toggles, the background and Home animations, every hover/press/focus state, and simulated wallet and chain actions with realistic demo campaigns (ADA and one demo token). It also includes CSV upload and the checks before locking, the optional email/Google sign-in (hidden when not configured), `.env.example`, and a "Run the frontend" section in the README.
-- **Phase 2:** your teammate replaces the simulated actions with real transactions on Preprod and real wallet connection, using your provider key.
-- **Phase 3:** a mainnet switch, a claim history per recipient, and notifications when funds unlock.
+- **Phase 1 (now):** items 1 to 5 above, with no new libraries, and one final build check.
+- **Phase 2:** swap in your 6 coin images once uploaded, and set the tutorial YouTube link.
+- **Phase 3:** a step-by-step guided tour inside the app, and short captions or a translated version of the How it works section.
 
 ## Assumptions
-- Your four screenshots set the layouts. Light mode uses the same layouts with your light colours.
-- The wallet is fully simulated, as you chose. With mocks on, all three wallet buttons connect a demo address and balance (e.g. 1,240 ₳), and "Detected / Install" labels are shown for the look. Lock, Claim and Cancel succeed after a short simulated wait and show a confirmation message.
-- Demo data and anything you create are saved in this browser, so they survive a page refresh.
-- **Linear plus cliff:** nothing unlocks before the cliff date. After it, funds unlock steadily from the start date to the end date, so the amount that has built up since the start becomes available at once on the cliff date. **Linear** uses your exact formula.
-- **Native tokens:** the organizer picks from tokens in the simulated wallet. Amounts show with the token's ticker instead of ₳.
-- **"No leftover funds":** the recipient amounts must add up exactly to the amount being locked.
-- **Cancel and recover:** the organizer gets back everything that hasn't unlocked yet. Recipients keep what has already unlocked, which is the "recover 159 ₳" shown in your screenshot.
-- **CSV format:** one `address,amount` line per recipient. Rows with a bad address or amount are flagged and left out.
-- **Sign-in without a backend:** email + password needs a hosted sign-in service, set up with one public key in the environment. Google connect uses `VITE_GOOGLE_CLIENT_ID`. Neither stores any secrets in the code, and both are hidden or disabled when their key isn't set.
-- The two hover speeds you gave (2s and 1s) are used as 2s on the way in and 1s on the way out.
-- **Repo folder:** everything goes in `frontend/`, with no git commands run. The README says `npm install` and `npm run dev`, as you asked.
-- `.env.example` contains `VITE_CARDANO_NETWORK=preprod`, `VITE_PROVIDER_KEY=`, `VITE_USE_MOCKS=true`, `VITE_GOOGLE_CLIENT_ID=` and the public sign-in key.
+- **Wordmark font:** Space Grotesk at medium weight, which the app already uses. Outfit is the alternative if you prefer it.
+- **Header symbol:** your uploaded drop symbol is used as-is, with a transparent background.
+- **Coins until your images arrive:** the existing coin artwork, at the new sizes and positions.
+- **Phone layout:** 2 coins (one per side) on phones and 4 on tablets, all kept clear of the text.
+- **Hover speed:** the card zoom goes from 1.05 to 1.02, and the 2s-in / 1s-out timing becomes 1s both ways, as you asked.
+- **Tutorial button:** hidden only while the How it works section is visible on Home.
+- **Process:** no screenshots or test runs are taken. Only one final build check is done.
