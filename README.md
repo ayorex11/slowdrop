@@ -56,4 +56,16 @@ For preprod, put your Demeter key and a **test** wallet mnemonic in `off-chain/.
 
 ## Preprod deployment
 
-Pending. Script addresses and policy IDs will be listed here.
+| Item | Value |
+|---|---|
+| Vesting script address | `addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq` |
+| Script hash | `22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1` |
+| Library version | `@contracts-library/meshjs` 0.2.0 (preview release, not audited) |
+
+End-to-end run:
+
+- [Lock](https://preprod.cardanoscan.io/transaction/d5aa2caf060b7601d98ab2d25ded0312bcc8894db827c9522e876c49b1104000)
+- [Claim](https://preprod.cardanoscan.io/transaction/eacb234a7bbc36b21278063942053f861046aa2c6613b96a5feb1aa37a1bf14f)
+- [Recover](https://preprod.cardanoscan.io/transaction/3ff73679b7d212143719e21aa82b6f0b0d78cee70bf53212a1ad8e76caaa381b)
+
+To repeat it, set up `off-chain/.env.local`, then run from `off-chain/`: `npm run bundle-blueprint && npx tsx scripts/preprod.ts`
