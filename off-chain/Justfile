@@ -16,13 +16,10 @@ _install:
 build: _install
     @npm run --silent build
 
-# Tests that need no devnet.
+# Unit tests always run. *.integration.test.ts run only when INDEXER_URL points
+# at a devnet (`just test` at the root starts a temporary one); otherwise they skip.
 test: _install
-    @npm run --silent test -- --exclude '**/*.integration.test.ts'
-
-# Devnet tests. Start `just -f devnet/Justfile dev` first.
-integration: _install
-    npx vitest run integration
+    @npm run --silent test
 
 # Status: show the loaded blueprint and whether the env is ready for txs.
 dev: _install

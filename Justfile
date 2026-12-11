@@ -26,7 +26,8 @@ build-off-chain:
 
 test-off-chain:
     @echo '{{BOLD + CYAN}}▶ off-chain · testing · MeshJS{{NORMAL}}'
-    @just -f off-chain/Justfile test
+    # Blank INDEXER_URL so a leftover devnet address in .env is ignored here.
+    @INDEXER_URL= just -f off-chain/Justfile test
 
 # --- Devnet (Yaci DevKit) ---
 test-integration:
@@ -45,7 +46,4 @@ test: build-on-chain test-on-chain test-off-chain test-integration
 
 clean:
     just -f on-chain/Justfile clean
-    just -f off-chain/Justfile clean
-    just -f devnet/Justfile clean
-    rm -f blueprint/plutus.json
-    @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'
+    just
