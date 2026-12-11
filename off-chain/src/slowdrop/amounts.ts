@@ -1,5 +1,5 @@
 import { vestedQuantity } from "@contracts-library/meshjs";
-import type { Amounts, Position } from "./types";
+import type { Amounts, Position } from "./types.js";
 
 export function computeAmounts(p: Position, nowMs: number): Amounts {
   const vested = vestedQuantity(p.total, p.startMs, p.endMs, nowMs);

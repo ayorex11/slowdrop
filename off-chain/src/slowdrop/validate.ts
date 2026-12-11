@@ -1,4 +1,4 @@
-import type { CampaignInput, CheckResult, Lovelace } from "./types";
+import type { CampaignInput, CheckResult, Lovelace } from "./types.js";
 
 // Conservative placeholders. We replace them with the library's real minimum
 // once the lock builder is in place.
