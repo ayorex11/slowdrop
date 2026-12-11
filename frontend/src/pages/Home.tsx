@@ -1,13 +1,17 @@
-import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Mail } from "lucide-react";
+import { ArrowRight, Loader2, Mail } from "lucide-react";
 import { SiGoogle } from "@icons-pack/react-simple-icons";
 import { toast } from "sonner";
 import { CardanoConstellation } from "@/components/CardanoConstellation";
+import { HowItWorks } from "@/components/HowItWorks";
 import { useWallet, walletKey } from "@/hooks/useSlowdrop";
 import { useAuth } from "@/lib/auth";
 import { env } from "@/lib/env";
+import { HOW_ID, scrollToHow } from "@/lib/howItWorks";
+import { usePrefs } from "@/lib/prefs";
+import { shortAddress } from "@/lib/vesting";
 import { connectWallet, detectWallets, type WalletId } from "@/services/slowdrop";
 import type { CSSProperties } from "react";
 
@@ -15,12 +19,17 @@ export default function Home() {
   const { data: wallet } = useWallet();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const { hash } = useLocation();
+  const { motionOff } = usePrefs();
   const auth = useAuth();
   const [connecting, setConnecting] = useState<WalletId | null>(null);
   const [wallets] = useState(detectWallets);
 
-  if (wallet) return <Navigate to="/receive" replace />;
-
+  useEffect(() => {
+    if (hash !== `#${HOW_ID}`) return;
+    const raf = requestAnimationFrame(() => scrollToHow(!motionOff));
+    return () => cancelAnimationFrame(raf);
+  }, [hash, motionOff]);
   const onConnect = async (id: WalletId) => {
     setConnecting(id);
     try {
@@ -35,10 +44,11 @@ export default function Home() {
     }
   };
 
-  const showSignIn = auth.emailEnabled || auth.googleEnabled;
+  const showSignIn = !wallet && (auth.emailEnabled || auth.googleEnabled);
 
   return (
-    <div className="relative -mt-4 min-h-[calc(100vh-9rem)]">
+    <div className="relative -mt-4">
+     <div className="relative min-h-[calc(100vh-9rem)]">
       <CardanoConstellation />
       <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center pt-[clamp(120px,23vw,205px)] text-center">
         <h1 className="sd-enter font-heading text-[clamp(2rem,5vw,3.25rem)] font-bold leading-[1.05] tracking-tight drop-shadow-[0_2px_18px_rgba(5,11,30,0.6)]" style={{ "--i": 0 } as CSSProperties} data-testid="home-headline">
@@ -48,6 +58,16 @@ export default function Home() {
           Lock funds once. Recipients receive them gradually, second by second.
         </p>
 
+        {wallet ? (
+          <div className="sd-enter mt-7 flex w-full max-w-sm flex-col items-center gap-3" style={{ "--i": 2 } as CSSProperties} data-testid="home-connected">
+            <span className="text-sm text-sd-muted">
+              Connected with {wallet.walletName} · <span className="font-mono text-sd-text">{shortAddress(wallet.address)}</span>
+            </span>
+            <Link to="/receive" className="sd-btn sd-btn-primary w-full" data-testid="home-open-receive-button">
+              Open Receive <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        ) : (
         <div className="mt-7 flex w-full max-w-sm flex-col gap-3" data-testid="wallet-connect-list">
           {wallets.map((w, idx) => (
             <button
@@ -67,6 +87,7 @@ export default function Home() {
             </button>
           ))}
         </div>
+        )}
 
         {showSignIn ? (
           <div className="sd-enter mt-6 flex flex-wrap items-center justify-center gap-2" style={{ "--i": 6 } as CSSProperties} data-testid="home-signin-options">
@@ -88,6 +109,8 @@ export default function Home() {
           Running on the Cardano {env.network} test network{env.useMocks ? " · demo mode" : ""}
         </p>
       </div>
+     </div>
+      <HowItWorks />
     </div>
   );
 }

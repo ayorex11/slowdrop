@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { CardanoBackground } from "@/components/CardanoBackground";
 import { Header } from "@/components/Header";
+import { TutorialButton } from "@/components/TutorialButton";
 import { Toaster } from "@/components/ui/sonner";
 import { usePrefs } from "@/lib/prefs";
 import Home from "@/pages/Home";
@@ -28,6 +29,7 @@ export default function App() {
           </Routes>
         </main>
       </div>
+      <TutorialButton />
       <Toaster theme={theme} richColors position="bottom-right" />
     </>
   );

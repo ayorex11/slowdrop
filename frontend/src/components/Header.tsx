@@ -1,5 +1,8 @@
-import { Link, NavLink } from "react-router-dom";
-import { LogOut, Moon, Settings, Sun, TrendingUp, Unplug } from "lucide-react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { LogOut, Moon, Settings, Sun, Unplug } from "lucide-react";
+import { Wordmark } from "@/components/Wordmark";
+import { LOGO_URL } from "@/config/brand";
+import { useGoToHow, useHowInView } from "@/lib/howItWorks";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,24 +31,35 @@ export function Header() {
   const { theme, toggleTheme } = usePrefs();
   const { disconnect, logout } = useSessionActions();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const goToHow = useGoToHow();
+  const howActive = useHowInView() && pathname === "/";
   const ada = wallet?.balances.find((b) => b.asset.unit === ADA.unit)?.amount ?? 0;
 
   return (
     <header className="sticky top-0 z-40 border-b border-sd-border backdrop-blur-xl" style={{ background: "var(--sd-header)" }}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sd-accent)]" data-testid="brand-home-link">
-          <span className="grid h-8 w-8 place-items-center rounded-lg text-white shadow-[0_0_16px_rgb(var(--sd-accent-rgb)/0.55)]" style={{ background: "var(--sd-accent)" }}>
-            <TrendingUp className="h-4.5 w-4.5" strokeWidth={2.5} />
-          </span>
-          <span className="font-heading text-lg font-bold tracking-tight">Slowdrop</span>
+        <Link to="/" className="flex items-center gap-2 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sd-accent)]" data-testid="brand-home-link">
+          <img src={LOGO_URL} alt="" className="h-8 w-auto drop-shadow-[0_0_10px_rgb(var(--sd-accent-rgb)/0.45)]" data-testid="brand-symbol" />
+          <Wordmark />
         </Link>
 
-        <nav className="order-3 flex w-full items-center justify-center gap-1 sm:order-none sm:w-auto" aria-label="Main">
+        <nav className="order-3 flex w-full flex-wrap items-center justify-center gap-1 lg:order-none lg:w-auto" aria-label="Main">
           {TABS.map((t) => (
             <NavLink key={t.to} to={t.to} className="sd-btn sd-tab" data-testid={`nav-tab-${t.label.toLowerCase()}`}>
               {t.label}
             </NavLink>
           ))}
+          <button
+            type="button"
+            onClick={goToHow}
+            className="sd-btn sd-tab"
+            data-active={howActive ? "true" : undefined}
+            aria-current={howActive ? "location" : undefined}
+            data-testid="nav-tab-how-it-works"
+          >
+            How it works
+          </button>
         </nav>
 
         <div className="flex items-center gap-2">

@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/outfit";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -172,7 +173,11 @@
       inset 0 1px 0 rgb(255 255 255 / 0.06),
       0 0 22px rgb(var(--sd-accent-rgb) / 0.12),
       0 12px 40px rgb(0 8 40 / 0.28);
-    transition: transform 1s ease-out, box-shadow 1s ease-out, border-color 1s ease-out;
+    transition:
+      transform 1s ease-in-out,
+      box-shadow 1s ease-in-out,
+      border-color 1s ease-in-out,
+      background-color 1s ease-in-out;
   }
   .sd-pop {
     background: var(--sd-pop) !important;
@@ -361,19 +366,73 @@
   }
 
   .sd-divider { border-top: 1px solid var(--sd-border); }
+
+  /* ---------- Wordmark ---------- */
+  .sd-wordmark {
+    font-family: 'Outfit Variable', 'Space Grotesk Variable', sans-serif;
+    font-weight: 500;
+    font-size: 1.4rem;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--sd-text);
+    white-space: nowrap;
+  }
+  .sd-wordmark-o {
+    display: inline-block;
+    width: 0.74em;
+    height: 0.74em;
+    margin: 0 0.03em;
+    vertical-align: -0.13em;
+    color: var(--sd-accent);
+  }
+
+  /* ---------- How it works ---------- */
+  .sd-seg {
+    transition: color 200ms ease-out;
+  }
+  .sd-seg:focus-visible {
+    outline: 2px solid var(--sd-accent);
+    outline-offset: 3px;
+  }
+  .sd-seg-thumb {
+    background-color: var(--sd-accent);
+    box-shadow: 0 0 18px rgb(var(--sd-accent-rgb) / 0.5);
+    transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sd-step-num {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background-color: var(--sd-accent);
+    color: #fff;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    box-shadow: 0 0 18px rgb(var(--sd-accent-rgb) / 0.55);
+  }
+  .sd-step-out { animation: sd-step-out 200ms ease-in forwards; }
+  .sd-step-in {
+    animation: sd-step-in 320ms ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .sd-tutorial {
+    height: 3rem;
+    box-shadow: 0 0 24px rgb(var(--sd-accent-rgb) / 0.45), 0 10px 30px rgb(0 8 40 / 0.35);
+  }
 }
 
 /* ---------- Hover effects: only on devices that really hover ---------- */
 @media (hover: hover) {
   .sd-glass-hover:hover {
-    transform: scale(1.05);
+    transform: scale(1.02);
     border-color: rgb(var(--sd-accent-rgb) / 0.6);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.1),
       0 0 40px rgb(var(--sd-accent-rgb) / 0.32),
       0 18px 50px rgb(0 8 40 / 0.35);
-    transition-duration: 2s;
   }
+  .sd-seg:not([aria-selected="true"]):hover { color: var(--sd-text); }
   .sd-btn:not(:disabled):not([aria-disabled="true"]):hover {
     transform: translateY(-2px) scale(1.02);
     box-shadow: 0 0 24px rgb(var(--sd-accent-rgb) / 0.5);
@@ -471,6 +530,18 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
+@keyframes sd-step-out {
+  to { opacity: 0; transform: translateY(-10px); }
+}
+@keyframes sd-step-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes sd-fade {
+  from { opacity: 0; }
+}
+@keyframes sd-fade-out {
+  to { opacity: 0; }
+}
 
 /* ---------- Reduced motion (system setting or in-app toggle → html.rm) ---------- */
 .rm *, .rm *::before, .rm *::after {
@@ -489,3 +560,8 @@
 }
 .rm .sd-btn-primary::after { display: none; }
 .rm .sd-fill { transition: none; }
+/* Keep simple fades only (no rise, slide or scale). */
+.rm .sd-enter { animation: sd-fade 300ms ease-out backwards !important; }
+.rm .sd-step-in { animation: sd-fade 200ms ease-out backwards !important; }
+.rm .sd-step-out { animation: sd-fade-out 150ms ease-out forwards !important; }
+.rm .sd-seg-thumb { transition: none !important; }

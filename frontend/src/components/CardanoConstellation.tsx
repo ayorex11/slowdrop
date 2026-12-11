@@ -1,34 +1,58 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { CardanoMark } from "@/components/CardanoMark";
 import { usePrefs } from "@/lib/prefs";
 
-// viewBox coordinates
-const W = 900;
-const H = 470;
-const LOGO = { x: 450, y: 82 };
-const DRIFT = 45;
+// viewBox coordinates. The text column (headline, tagline, wallet buttons) sits in the middle;
+// coins and streams stay in the side gutters (wide) or in the band beside the logo (compact),
+// so they never cross the text.
+const W = 1100;
+const H = 520;
+const LOGO = { x: 550, y: 90 };
+const DRIFT = 50;
 
 interface Coin { x: number; y: number; r: number; img: string; name: string; period: number; phase: number }
-const COINS: Coin[] = [
-  { x: 172, y: 212, r: 29, img: "/coins/a.png", name: "A token", period: 11, phase: 0.1 },
-  { x: 252, y: 290, r: 26, img: "/coins/m.png", name: "M token", period: 13, phase: 0.55 },
-  { x: 118, y: 356, r: 32, img: "/coins/butterfly.png", name: "Butterfly token", period: 9.5, phase: 0.3 },
-  { x: 722, y: 198, r: 27, img: "/coins/bull.png", name: "Bull token", period: 12, phase: 0.8 },
-  { x: 792, y: 274, r: 28, img: "/coins/s.png", name: "S token", period: 14, phase: 0.2 },
-  { x: 742, y: 362, r: 33, img: "/coins/ada.png", name: "ADA", period: 10, phase: 0.65 },
+
+const WIDE: Coin[] = [
+  { x: 150, y: 200, r: 30, img: "/coins/a.png", name: "A token", period: 11, phase: 0.1 },
+  { x: 160, y: 330, r: 27, img: "/coins/m.png", name: "M token", period: 13, phase: 0.55 },
+  { x: 95, y: 430, r: 33, img: "/coins/butterfly.png", name: "Butterfly token", period: 9.5, phase: 0.3 },
+  { x: 950, y: 190, r: 28, img: "/coins/bull.png", name: "Bull token", period: 12, phase: 0.8 },
+  { x: 1010, y: 320, r: 29, img: "/coins/s.png", name: "S token", period: 14, phase: 0.2 },
+  { x: 940, y: 440, r: 33, img: "/coins/ada.png", name: "ADA", period: 10, phase: 0.65 },
 ];
 
+// Small screens: fewer, smaller coins kept above the headline.
+const COMPACT: Coin[] = [
+  { x: 300, y: 70, r: 40, img: "/coins/a.png", name: "A token", period: 11, phase: 0.1 },
+  { x: 170, y: 150, r: 36, img: "/coins/butterfly.png", name: "Butterfly token", period: 9.5, phase: 0.3 },
+  { x: 800, y: 70, r: 40, img: "/coins/s.png", name: "S token", period: 14, phase: 0.2 },
+  { x: 930, y: 150, r: 36, img: "/coins/ada.png", name: "ADA", period: 10, phase: 0.65 },
+];
+
+const WIDE_QUERY = "(min-width: 1024px)";
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(WIDE_QUERY);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(WIDE_QUERY).matches,
+  );
+}
+
+// Curve stays high (above the headline) and drops down only near the coin.
 function pathFor(cx: number, cy: number) {
-  const c1x = LOGO.x + (cx - LOGO.x) * 0.42;
-  const c1y = LOGO.y - 14;
-  const c2x = cx - (cx - LOGO.x) * 0.12;
-  const c2y = cy - 95;
+  const c1x = LOGO.x + (cx - LOGO.x) * 0.5;
+  const c1y = LOGO.y - 20;
+  const c2x = cx + (LOGO.x - cx) * 0.05;
+  const c2y = Math.min(cy - 60, LOGO.y + 30);
   return `M ${LOGO.x} ${LOGO.y} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${cx.toFixed(1)} ${cy.toFixed(1)}`;
 }
 
-// Offset toward the logo (0..DRIFT px), ease-in-out, alternating.
+// Offset toward the logo (0..DRIFT), ease-in-out, alternating.
 function offsetAt(c: Coin, tSec: number) {
-  const s = (1 - Math.cos((2 * Math.PI * (tSec / (2 * c.period) + c.phase)))) / 2;
+  const s = (1 - Math.cos(2 * Math.PI * (tSec / (2 * c.period) + c.phase))) / 2;
   const dx = LOGO.x - c.x;
   const dy = LOGO.y - c.y;
   const len = Math.hypot(dx, dy);
@@ -36,20 +60,28 @@ function offsetAt(c: Coin, tSec: number) {
 }
 
 export function CardanoConstellation() {
+  const wide = useWide();
+  return <Constellation key={wide ? "wide" : "compact"} coins={wide ? WIDE : COMPACT} logoSize={wide ? 128 : 190} />;
+}
+
+function Constellation({ coins, logoSize }: { coins: Coin[]; logoSize: number }) {
   const { motionOff } = usePrefs();
   const coinRefs = useRef<(SVGGElement | null)[]>([]);
-  const pathRefs = useRef<(SVGPathElement | null)[][]>(COINS.map(() => []));
+  const pathRefs = useRef<(SVGPathElement | null)[][]>(coins.map(() => []));
 
   useEffect(() => {
     const apply = (tSec: number) => {
-      COINS.forEach((c, i) => {
+      coins.forEach((c, i) => {
         const { ox, oy } = motionOff ? { ox: 0, oy: 0 } : offsetAt(c, tSec);
         coinRefs.current[i]?.setAttribute("transform", `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
         const d = pathFor(c.x + ox, c.y + oy);
         pathRefs.current[i].forEach((p) => p?.setAttribute("d", d));
       });
     };
-    if (motionOff) { apply(0); return; }
+    if (motionOff) {
+      apply(0);
+      return;
+    }
     let raf = 0;
     const t0 = performance.now();
     const loop = (t: number) => {
@@ -58,10 +90,10 @@ export function CardanoConstellation() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [motionOff]);
+  }, [motionOff, coins]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto w-full max-w-[900px]" style={{ aspectRatio: `${W} / ${H}` }} aria-hidden data-testid="home-constellation">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-0 mx-auto w-full max-w-[1100px]" style={{ aspectRatio: `${W} / ${H}` }} aria-hidden data-testid="home-constellation">
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <filter id="sd-blur" x="-20%" y="-20%" width="140%" height="140%">
@@ -76,9 +108,11 @@ export function CardanoConstellation() {
             <stop offset="100%" stopColor="#1534B8" />
           </radialGradient>
         </defs>
-        {COINS.map((c, i) => {
+        {coins.map((c, i) => {
           const d = pathFor(c.x, c.y);
-          const setRef = (k: number) => (el: SVGPathElement | null) => { pathRefs.current[i][k] = el; };
+          const setRef = (k: number) => (el: SVGPathElement | null) => {
+            pathRefs.current[i][k] = el;
+          };
           return (
             <g key={`s${i}`}>
               <path ref={setRef(0)} d={d} className="sd-stream-glow" filter="url(#sd-blur)" />
@@ -87,7 +121,7 @@ export function CardanoConstellation() {
             </g>
           );
         })}
-        {COINS.map((c, i) => (
+        {coins.map((c, i) => (
           <g key={`c${i}`} ref={(el) => { coinRefs.current[i] = el; }} data-testid={`home-coin-${i}`}>
             <circle cx={c.x} cy={c.y} r={c.r + 6} fill="#2F62FF" opacity="0.55" filter="url(#sd-coin-glow)" />
             <clipPath id={`sd-coin-clip-${i}`}>
@@ -111,9 +145,9 @@ export function CardanoConstellation() {
       </svg>
       <div
         className="absolute"
-        style={{ left: `${(LOGO.x / W) * 100}%`, top: `${(LOGO.y / H) * 100}%`, width: `${(128 / W) * 100}%`, transform: "translate(-50%, -50%)" }}
+        style={{ left: `${(LOGO.x / W) * 100}%`, top: `${(LOGO.y / H) * 100}%`, width: `${(logoSize / W) * 100}%`, transform: "translate(-50%, -50%)" }}
       >
-        <div className="sd-logo-pulse text-white dark:text-white" style={{ color: "var(--sd-logo, #ffffff)" }}>
+        <div className="sd-logo-pulse" style={{ color: "var(--sd-logo, #ffffff)" }}>
           <CardanoMark className="h-auto w-full" title="Cardano" />
         </div>
       </div>
