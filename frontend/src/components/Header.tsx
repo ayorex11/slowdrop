@@ -1,0 +1,99 @@
+import { Link, NavLink } from "react-router-dom";
+import { LogOut, Moon, Settings, Sun, TrendingUp, Unplug } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useWallet } from "@/hooks/useSlowdrop";
+import { useSessionActions } from "@/hooks/useSessionActions";
+import { usePrefs } from "@/lib/prefs";
+import { env } from "@/lib/env";
+import { fmtAmount, shortAddress } from "@/lib/vesting";
+import { ADA } from "@/services/slowdrop";
+import { useNavigate } from "react-router-dom";
+
+const TABS = [
+  { to: "/create", label: "Create" },
+  { to: "/receive", label: "Receive" },
+  { to: "/manage", label: "Manage" },
+];
+
+export function Header() {
+  const { data: wallet } = useWallet();
+  const { theme, toggleTheme } = usePrefs();
+  const { disconnect, logout } = useSessionActions();
+  const navigate = useNavigate();
+  const ada = wallet?.balances.find((b) => b.asset.unit === ADA.unit)?.amount ?? 0;
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-sd-border backdrop-blur-xl" style={{ background: "var(--sd-header)" }}>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link to="/" className="flex items-center gap-2.5 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sd-accent)]" data-testid="brand-home-link">
+          <span className="grid h-8 w-8 place-items-center rounded-lg text-white shadow-[0_0_16px_rgb(var(--sd-accent-rgb)/0.55)]" style={{ background: "var(--sd-accent)" }}>
+            <TrendingUp className="h-4.5 w-4.5" strokeWidth={2.5} />
+          </span>
+          <span className="font-heading text-lg font-bold tracking-tight">Slowdrop</span>
+        </Link>
+
+        <nav className="order-3 flex w-full items-center justify-center gap-1 sm:order-none sm:w-auto" aria-label="Main">
+          {TABS.map((t) => (
+            <NavLink key={t.to} to={t.to} className="sd-btn sd-tab" data-testid={`nav-tab-${t.label.toLowerCase()}`}>
+              {t.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="sd-btn sd-btn-icon"
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            data-testid="theme-toggle-button"
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+
+          {wallet ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger className="sd-btn sd-pill gap-2.5" data-testid="wallet-pill-button">
+                <span className="h-2 w-2 rounded-full bg-sd-success shadow-[0_0_8px_var(--sd-success)]" />
+                <span data-testid="wallet-pill-address">{shortAddress(wallet.address)}</span>
+                <span className="text-sd-muted" data-testid="wallet-pill-balance">{fmtAmount(ada, ADA, 0)}</span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={8} className="sd-pop w-60 rounded-2xl p-1.5" data-testid="profile-menu">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="px-2.5 py-2">
+                    <div className="text-xs text-sd-muted">{wallet.walletName} · <span className="text-sd-accent dark:text-[#8FACFF]">{env.networkLabel}</span></div>
+                    <div className="mt-0.5 font-mono text-xs text-sd-text">{shortAddress(wallet.address)}</div>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="cursor-pointer rounded-lg px-2.5 py-2" onClick={() => navigate("/settings")} data-testid="profile-menu-settings">
+                  <Settings className="h-4 w-4" /> Account settings
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer rounded-lg px-2.5 py-2" onClick={() => void disconnect()} data-testid="profile-menu-disconnect">
+                  <Unplug className="h-4 w-4" /> Disconnect wallet
+                </DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" className="cursor-pointer rounded-lg px-2.5 py-2" onClick={() => void logout()} data-testid="profile-menu-logout">
+                  <LogOut className="h-4 w-4" /> Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex h-10 items-center gap-2.5 rounded-full border border-sd-border px-4 text-sm backdrop-blur-xl" style={{ background: "var(--sd-surface)" }} data-testid="wallet-pill-status">
+              <span className="h-2 w-2 rounded-full bg-sd-muted/70" />
+              <span className="font-medium">Not connected</span>
+              <span className="text-sd-accent dark:text-[#8FACFF]" data-testid="network-badge-preprod">{env.networkLabel}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

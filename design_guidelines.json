@@ -1,0 +1,232 @@
+{
+  "theme": "dark-first with light mode toggle support",
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#050B1E",
+        "on_bg": "#EEF3FF",
+        "on_bg_muted": "#A3B3DC",
+        "roles": {
+          "link": "#6B94FF",
+          "error": "#FF6B6B",
+          "success": "#38D9A9",
+          "warning": "#FFD43B"
+        }
+      },
+      {
+        "name": "page_light",
+        "kind": "solid",
+        "bg": "#EAF1FF",
+        "on_bg": "#0B1533",
+        "on_bg_muted": "#3F5285",
+        "roles": {
+          "link": "#0033AD",
+          "error": "#D92626",
+          "success": "#0CA678",
+          "warning": "#E67700"
+        }
+      },
+      {
+        "name": "panel_glass_dark",
+        "kind": "glass",
+        "contrast_against": "#08102B",
+        "guarantee": "background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(14px); border: 1px solid rgba(143, 172, 255, 0.28); box-shadow: 0 8px 32px 0 rgba(0, 10, 40, 0.37);",
+        "on_bg": "#EEF3FF",
+        "on_bg_muted": "#A3B3DC",
+        "roles": {
+          "link": "#6B94FF",
+          "error": "#FF6B6B",
+          "success": "#38D9A9",
+          "warning": "#FFD43B"
+        }
+      },
+      {
+        "name": "panel_glass_light",
+        "kind": "glass",
+        "contrast_against": "#DFE8FC",
+        "guarantee": "background: rgba(255, 255, 255, 0.62); backdrop-filter: blur(14px); border: 1px solid rgba(0, 51, 173, 0.20); box-shadow: 0 8px 32px 0 rgba(0, 51, 173, 0.08);",
+        "on_bg": "#0B1533",
+        "on_bg_muted": "#3F5285",
+        "roles": {
+          "link": "#0033AD",
+          "error": "#D92626",
+          "success": "#0CA678",
+          "warning": "#E67700"
+        }
+      },
+      {
+        "name": "inverse",
+        "kind": "solid",
+        "bg": "#EEF3FF",
+        "on_bg": "#050B1E",
+        "on_bg_muted": "#3F5285"
+      },
+      {
+        "name": "badge_preprod",
+        "kind": "solid",
+        "bg": "#102354",
+        "on_bg": "#8FACFF",
+        "on_bg_muted": "#8FACFF"
+      }
+    ],
+    "accent": "#2F62FF",
+    "on_accent": "#FFFFFF",
+    "accent_light": "#0033AD",
+    "on_accent_light": "#FFFFFF"
+  },
+  "typography": {
+    "font_heading": "Space Grotesk Variable, sans-serif",
+    "font_body": "Inter Variable, sans-serif",
+    "scale_px": {
+      "display": 52,
+      "h1": 40,
+      "h2": 28,
+      "h3": 20,
+      "body": 16,
+      "caption": 14
+    },
+    "rules": {
+      "headings": "font-heading font-bold tracking-tight text-white dark:text-[#EEF3FF]",
+      "body": "font-sans text-base leading-relaxed text-[#A3B3DC] dark:text-[#A3B3DC]",
+      "numbers_large": "font-heading font-extrabold tracking-tight tabular-nums"
+    }
+  },
+  "entry_surfaces": {
+    "/": "centered hero wallet connect card with animated glowing Cardano core & flowing SVG coin constellation",
+    "/create": "two-column dApp builder with main campaign form left and validation checks panel right",
+    "/receive": "two-column payout claim dashboard with live unlocked counter card left and campaign details right",
+    "/manage": "two-column organizer manager with active campaigns progress list left and treasury summary panel right",
+    "/settings": "settings view with navigation sidebar left and profile/preferences tab panels right"
+  },
+  "grids": {
+    "app_shell": "min-h-screen flex flex-col bg-[#050B1E] dark:bg-[#050B1E] light:bg-[#EAF1FF] text-[#EEF3FF] relative overflow-x-hidden selection:bg-[#2F62FF]/30",
+    "container": "w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8",
+    "two_column_layout": "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start",
+    "main_column": "lg:col-span-8 space-y-6",
+    "side_column": "lg:col-span-4 space-y-6",
+    "settings_layout": "grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
+  },
+  "layouts": {
+    "header": {
+      "wrapper": "sticky top-0 z-50 w-full backdrop-blur-xl bg-[#050B1E]/80 dark:bg-[#050B1E]/80 light:bg-[#EAF1FF]/80 border-b border-[#8FACFF]/20 px-4 sm:px-8 py-3.5 flex items-center justify-between",
+      "brand": "flex items-center gap-3 cursor-pointer",
+      "nav_tabs": "flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04] dark:bg-white/[0.04] border border-[#8FACFF]/20",
+      "actions": "flex items-center gap-3"
+    },
+    "glass_card": {
+      "base": "rounded-2xl p-6 sm:p-8 backdrop-blur-[14px] bg-white/[0.06] dark:bg-white/[0.06] light:bg-white/[0.62] border border-[#8FACFF]/28 dark:border-[#8FACFF]/28 light:border-[#0033AD]/20 shadow-[0_8px_32px_0_rgba(0,10,40,0.37)] transition-all duration-300",
+      "interactive": "hover:scale-[1.02] hover:border-[#8FACFF]/50 hover:shadow-[0_0_24px_rgba(47,98,255,0.25)]"
+    }
+  },
+  "motion": {
+    "background_floating_logos": "7 faint Cardano logos (90-200px, opacity 0.08-0.12) with slow independent floating animations (26s-38s infinite drifting loops) positioned fixed behind all content with pointer-events-none.",
+    "constellation_hero": "Central pulsing Cardano mark connected to 6 floating coins via glowing SVG curved light paths with flowing stroke-dashoffset or animated glow dots traveling along paths.",
+    "card_entrance": "Fade + rise 16px + scale from 0.97 with 450ms ease-out and 70ms stagger for content cards. Header remains persistent without re-animation.",
+    "button_interactions": "hover:translate-y-[-2px] hover:scale-[1.02] hover:shadow-[0_0_24px_rgba(47,98,255,0.5)] active:scale-[0.98] transition-transform duration-200",
+    "live_counter": "High-frequency smooth numeric update with 3 decimal precision (ADA) to simulate continuous block-by-block linear unlock stream.",
+    "reduced_motion": "Respect prefers-reduced-motion by suppressing transform/drift animations."
+  },
+  "visual_enhancers": {
+    "background_glow": "Radial gradients: top-right radial-gradient(circle at 85% 15%, rgba(47,98,255,0.22) 0%, transparent 60%) and bottom-left radial-gradient(circle at 15% 85%, rgba(47,98,255,0.18) 0%, transparent 55%).",
+    "card_border_glow": "1px translucent border with radial highlight, corner light sheen, and backdrop blur 14px.",
+    "wallet_pill": "Rounded-full pill featuring network indicator (green dot for Preprod), truncated ADA address, and wallet icon."
+  },
+  "component_structure": {
+    "root": "frontend/src/App.tsx",
+    "pages": {
+      "home_connect": "frontend/src/pages/Home.tsx",
+      "create_campaign": "frontend/src/pages/CreateCampaign.tsx",
+      "receive_vesting": "frontend/src/pages/Receive.tsx",
+      "manage_campaigns": "frontend/src/pages/Manage.tsx",
+      "settings": "frontend/src/pages/Settings.tsx"
+    },
+    "components": {
+      "navbar": "frontend/src/components/layout/Navbar.tsx",
+      "background_cardano": "frontend/src/components/effects/CardanoBackground.tsx",
+      "constellation_graphic": "frontend/src/components/home/CardanoConstellation.tsx",
+      "wallet_connect_dialog": "frontend/src/components/wallet/WalletConnectDialog.tsx",
+      "validation_panel": "frontend/src/components/campaign/ValidationChecksPanel.tsx",
+      "live_vesting_card": "frontend/src/components/receive/LiveVestingCard.tsx",
+      "campaign_row_item": "frontend/src/components/manage/CampaignRowItem.tsx"
+    }
+  },
+  "accessibility": {
+    "keyboard_nav": "Full tab and enter/space support for custom wallet selectors, tabs, and CSV dropzone.",
+    "contrast": "All text tokens meet 4.5:1 WCAG AA minimum on their respective dark/light glass panels.",
+    "focus_rings": "focus-visible:ring-2 focus-visible:ring-[#2F62FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050B1E]",
+    "aria_labels": "Provided for live streaming progress meters, wallet connection modals, and file dropzones."
+  },
+  "data_testid_conventions": {
+    "navigation": {
+      "nav_tab_home": "nav-tab-home",
+      "nav_tab_create": "nav-tab-create",
+      "nav_tab_receive": "nav-tab-receive",
+      "nav_tab_manage": "nav-tab-manage",
+      "nav_tab_settings": "nav-tab-settings",
+      "wallet_pill_button": "wallet-pill-button",
+      "theme_toggle_button": "theme-toggle-button"
+    },
+    "wallet_dialog": {
+      "modal": "wallet-connect-modal",
+      "btn_lace": "wallet-connect-lace",
+      "btn_eternl": "wallet-connect-eternl",
+      "btn_vespr": "wallet-connect-vespr",
+      "badge_preprod": "network-badge-preprod"
+    },
+    "create_page": {
+      "input_name": "campaign-name-input",
+      "input_start_date": "campaign-start-date-input",
+      "input_end_date": "campaign-end-date-input",
+      "recipients_table": "recipients-table",
+      "btn_add_recipient": "add-recipient-row-button",
+      "input_csv_upload": "csv-file-upload-input",
+      "btn_lock_funds": "lock-funds-submit-button",
+      "check_schedule_valid": "validation-check-schedule",
+      "check_fully_funded": "validation-check-funding",
+      "check_no_leftover": "validation-check-no-leftover"
+    },
+    "receive_page": {
+      "live_counter": "live-unlocked-counter-display",
+      "metric_total": "metric-total-vested",
+      "metric_claimed": "metric-claimed-amount",
+      "metric_claimable": "metric-claimable-amount",
+      "progress_bar": "vesting-linear-progress-bar",
+      "btn_claim": "claim-unlocked-funds-button"
+    },
+    "manage_page": {
+      "campaign_list": "organizer-campaign-list",
+      "btn_cancel_recover": "cancel-recover-campaign-button",
+      "panel_summary": "treasury-summary-panel"
+    },
+    "settings_page": {
+      "tab_profile": "settings-tab-profile",
+      "tab_accounts": "settings-tab-accounts",
+      "tab_preferences": "settings-tab-preferences"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Frontend-only architecture in frontend/src/ utilizing React 19 + TypeScript + Tailwind v4 + shadcn UI components.",
+    "Inject Space Grotesk Variable for headings and Inter Variable for body copy into frontend/src/index.css.",
+    "Implement rich interactive state: connected wallet simulation (Lace, Eternl, Vespr) storing address/balance in localStorage or React context.",
+    "Render the signature Hero visual on Home: large glowing Cardano symbol center with pulsing effect, connected via animated curved SVG light streams to 6 drifting coin nodes (e.g. ADA, DJED, SNEK, MIN, INDY, WMT).",
+    "Ensure the live vesting counter ticks continuously (e.g. interval or requestAnimationFrame updating 3 decimal places).",
+    "Include pre-seeded sample data for both Organizer (3 campaigns in Manage) and Recipient (1 active linear vesting stream in Receive with real-time claimable ADA).",
+    "Support CSV parsing for batch recipient additions in Create Campaign (format: address, amount).",
+    "Maintain high aesthetic standards: backdrop blur glass cards, glowing borders, crisp typography, and fluid micro-interactions."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic outputs. In frontend design, this creates what users call the 'AI slop' aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition (e.g. transition: all). This breaks transforms. Always add transitions for specific interactive elements.",
+    "You MUST NOT center align the app container (no app-wide text-align: center in CSS entry).",
+    "Always use modern button styles with hover scale/glow and crisp border contrasts.",
+    "Every interaction needs micro-animations: hover states, transitions, and entrance animations.",
+    "Use generous spacing (p-6, p-8, gap-6, gap-8) for an uncluttered and premium Web3 dApp feel.",
+    "All key interactive elements MUST have explicit data-testid attributes."
+  ]
+}

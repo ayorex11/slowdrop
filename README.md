@@ -1,5 +1,21 @@
 # farm-ts
 
+## Run the frontend
+
+The Slowdrop app lives in `frontend/` (React + Vite + TypeScript + Tailwind). No backend is needed.
+
+```bash
+cd frontend
+cp .env.example .env.local   # optional; defaults run in demo mode on preprod
+npm install
+npm run dev                  # opens on http://localhost:3000
+```
+
+- `VITE_USE_MOCKS=true` (default) simulates the wallet and every chain action. All chain calls live in
+  `frontend/src/services/slowdrop.ts` (`connectWallet`, `createCampaign`, `listCampaigns`, `claim`, `cancel`);
+  swap the mocked branches for MeshJS transaction builders without touching the UI.
+- Sign-in is optional: set `VITE_GOOGLE_CLIENT_ID` and/or `VITE_CLERK_PUBLISHABLE_KEY` to show it. Never put secrets in `.env` files for the frontend; every `VITE_*` value is public.
+
 Minimal split backend/frontend starter: **FastAPI + MongoDB** behind a
 **Vite + React 19 + TypeScript** frontend, joined by a small typed fetch layer
 over `/api`. This is a bare skeleton — no app features are implemented. Build on
