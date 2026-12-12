@@ -162,25 +162,41 @@ function CreateForm({ wallet }: { wallet: WalletSession }) {
           </div>
         </div>
 
-        <div className="mt-7 flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold" data-testid="recipients-count">Recipients ({rows.filter((r) => r.address.trim()).length})</h2>
-          <div className="flex gap-2">
-            <button type="button" className="sd-btn sd-btn-outline" onClick={() => setRows((rs) => [...rs, newRow()])} data-testid="add-recipient-row-button">
-              <Plus className="h-4 w-4" /> Add row
-            </button>
-            <button type="button" className="sd-btn sd-btn-outline" onClick={() => fileRef.current?.click()} data-testid="upload-csv-button">
-              <Upload className="h-4 w-4" /> Upload CSV
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,text/csv,text/plain"
-              className="hidden"
-              data-testid="csv-file-upload-input"
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) void onCsv(f); e.target.value = ""; }}
-            />
-          </div>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-bold" data-testid="recipients-count">
+          Recipients ({rows.filter((r) => r.address.trim()).length})
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="sd-btn sd-btn-outline"
+            onClick={() => setRows((rs) => [...rs, newRow()])}
+            data-testid="add-recipient-row-button"
+          >
+            <Plus className="h-4 w-4" /> Add row
+          </button>
+          <button
+            type="button"
+            className="sd-btn sd-btn-outline"
+            onClick={() => fileRef.current?.click()}
+            data-testid="upload-csv-button"
+          >
+            <Upload className="h-4 w-4" /> Upload CSV
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,text/csv,text/plain"
+            className="hidden"
+            data-testid="csv-file-upload-input"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void onCsv(f);
+              e.target.value = "";
+            }}
+          />
         </div>
+      </div>
 
         <div className="mt-3 sd-divider" data-testid="recipients-table">
           {rows.map((r, idx) => {

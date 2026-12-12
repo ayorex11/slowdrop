@@ -5,9 +5,7 @@ import { cn } from "@/lib/utils";
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("sd-wordmark", className)} aria-label="SlowDrop" data-testid="brand-wordmark">
-      <span aria-hidden>SlowDr</span>
-      <CardanoMark className="sd-wordmark-o" />
-      <span aria-hidden>p</span>
-    </span>
+      <span aria-hidden>SlowDrop</span>
+  </span>
   );
 }
