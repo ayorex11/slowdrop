@@ -28,3 +28,9 @@ Thumbs.db
 devnet/.yaci-devnet.log
 devnet/logs/
 devnet/yaci-cli.history
+
+# Ignore generated logs
+*.log
+
+# Generated Yaci CLI history
+**/yaci-cli.history
