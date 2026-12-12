@@ -41,7 +41,8 @@ For preprod, put your Demeter Blockfrost key and a **test** wallet mnemonic in `
 | Task | Command |
 |---|---|
 | Build | `just build` |
-| All tests, including devnet end-to-end (stop any running devnet first) | `just test` |
+| All tests; devnet may be skipped if Yaci DevKit is unavailable | `just test` |
+| Require the devnet end-to-end test to run (stop any running devnet first) | `CARDANO_INIT_REQUIRE_DEVNET=1 just test` |
 | Persistent devnet | `just -f devnet/Justfile dev` |
 
 ## Library functions
@@ -49,17 +50,29 @@ For preprod, put your Demeter Blockfrost key and a **test** wallet mnemonic in `
 | Function | Purpose |
 |---|---|
 | `validateCampaign` | Checks schedule, funding and recipients |
-| `campaignBatches` | Builds the lock batches |
+| `campaignBatches` | Validates the campaign and returns lock transaction parts in batches of up to 40 recipients |
 | `findPositions` | Finds positions by recipient or organizer key hash |
 | `computeAmounts` | Total, unlocked, claimed and claimable |
-| `claimPosition` | Claims the unlocked part |
-| `recoverPosition` | Organizer recovery after the recovery date |
+| `claimPosition` | Returns library transaction parts for a beneficiary claim |
+| `recoverPosition` | Returns library transaction parts for organizer recovery, with a strict-after guard |
 
 ## Known limitations
 
 - The vesting contract does not validate the lock transaction, so always build locks through `campaignBatches`.
+- Position lookup reads outputs at the vesting script address; it does not prove that each output was created through the supported campaign builder. Treat indexed positions as application data, not proof that a lock was validated.
 - Only ada rewards are supported.
 - Campaign names are not stored on-chain.
+- The library package is pinned to preview version 0.2.0. No independent audit of SlowDrop's integration is claimed; check current upstream security status before any Mainnet use.
+
+## Validation evidence
+
+The latest recorded checks were run in an isolated WSL Linux copy containing the project source, not in the Windows checkout:
+
+- Aiken v1.1.24: `aiken check --skip-tests`, `aiken check` and `aiken build` passed; 8 on-chain test checks passed.
+- Off-chain: `npm test` passed 25 unit tests and `npm run build` passed; all 6 validators were bundled into the TypeScript Blueprint.
+- Devnet: `just build` passed, and `CARDANO_INIT_REQUIRE_DEVNET=1 just test` passed with 8 test files, 28 tests and no skips. The run covered GiftCard, campaign batching/position lookup/recovery, vesting lock/partial claim and the Yaci smoke test.
+
+These results are the recorded WSL run; they should not be described as a fresh run in a Windows checkout.
 
 ## Preprod deployment
 
@@ -70,10 +83,12 @@ For preprod, put your Demeter Blockfrost key and a **test** wallet mnemonic in `
 | Policy IDs | None. Vesting mints no tokens. |
 | Library version | `@contracts-library/meshjs` 0.2.0 (preview release, not audited) |
 
-End-to-end run:
+Recorded Preprod transaction references (their current explorer status and transaction details were not independently re-verified during this review):
 
 - [Lock](https://preprod.cardanoscan.io/transaction/9b69480cf9d81773640ba2a5e4957d293d50ed2f8d11f4e40c6221fb8c77e5e7)
 - [Claim](https://preprod.cardanoscan.io/transaction/98eb1f3fbc0d208fdecf8391cc8b3c3c4f5a3b3260b763371c9dcaa3df650efe)
 - [Recover](https://preprod.cardanoscan.io/transaction/eef15ecbbad0044af92140a1411d655c5c8e2bfcc6de7e6904999e4144f34fdc)
+
+Confirm each transaction's action, confirmation status and association with the documented script before relying on these links. Do not run the signing script below just to verify existing evidence; it submits new transactions.
 
 To repeat it, set up `off-chain/.env.local`, then run from `off-chain/`: `npm run bundle-blueprint && npx tsx scripts/preprod.ts`
