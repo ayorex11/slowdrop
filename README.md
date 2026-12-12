@@ -69,11 +69,17 @@ Use a CIP-30 wallet (for example Lace or Eternl) switched to **Preprod**. The pr
 
 A full batch of 40 recipients locks in one transaction on a local devnet (6,440 of 16,384 bytes), covered by an integration test. Claims near the end of a schedule keep a 1.5 ada minimum at the script until the end date; a devnet test covers this.
 
+The ContractsLibrary validators are deployed unmodified and come pre-tested.
+
 ## Known limitations
 
 - The vesting contract does not validate the lock transaction, so always build locks through `campaignBatches`.
 - Only ada rewards are supported.
 - Campaign names are not stored on-chain; the frontend keeps them on the organizer's device.
+- Position queries scan every UTxO at the shared vesting script address, which is fine for a demo but slows as usage grows.
+- Claiming needs a little ada in the recipient's wallet for fees and collateral.
+- Finished or recovered positions disappear from the lists.
+- Recovery sends one transaction per recipient.
 
 ## Preprod deployment
 
