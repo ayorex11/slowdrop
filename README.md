@@ -36,6 +36,9 @@ cp off-chain/.env.example off-chain/.env.local
 
 For preprod, put your Demeter Blockfrost key and a **test** wallet mnemonic in `off-chain/.env.local`. Never commit that file.
 
+## External Builds
+A full batch of 40 recipients locks in one transaction on a local devnet (6440 of 16,384 bytes), covered by an integration test.
+
 ## Commands
 
 | Task | Command |
