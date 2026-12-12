@@ -68,6 +68,7 @@ async function submit(parts: Parameters<typeof txBuilder.build>[0], wallet: Brow
 
 // ---- public API (same names and shapes as the mock) ----
 export async function connectWallet(walletId: WalletId, walletName: string): Promise<WalletSession> {
+  if (!env.providerKey) throw new Error("VITE_PROVIDER_KEY is not set. Copy frontend/.env.example to frontend/.env.local.");
   const wallet = await BrowserWallet.enable(walletId);
   if ((await wallet.getNetworkId()) !== NETWORK_ID) {
     throw new Error(`Switch your wallet to ${env.networkLabel} and try again.`);
