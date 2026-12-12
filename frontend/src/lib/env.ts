@@ -7,8 +7,8 @@ export const env = {
   network,
   networkLabel: network.charAt(0).toUpperCase() + network.slice(1),
   providerKey: String(e.VITE_PROVIDER_KEY || ""),
-  // Mocks are ON unless explicitly turned off, so the app always runs out of the box.
-  useMocks: String(e.VITE_USE_MOCKS ?? "true").toLowerCase() !== "false",
+  // Real chain mode unless VITE_USE_MOCKS=true (demo mode).
+  useMocks: String(e.VITE_USE_MOCKS ?? "false").toLowerCase() !== "false",
   googleClientId: String(e.VITE_GOOGLE_CLIENT_ID || ""),
   clerkPublishableKey: String(e.VITE_CLERK_PUBLISHABLE_KEY || ""),
 };

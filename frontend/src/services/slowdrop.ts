@@ -11,6 +11,7 @@
  * VITE_PROVIDER_KEY). Keep the same signatures and return types and the UI needs no changes.
  */
 import { env } from "@/lib/env";
+import * as chain from "./chain";
 import { campaignTotal, findRecipient, recipientUnlocked, recoverable, runChecks } from "@/lib/vesting";
 
 // ---------- types (the UI's contract) ----------
@@ -34,6 +35,7 @@ export interface WalletOption { id: WalletId; name: string; detected: boolean }
 export interface Recipient { address: string; amount: number; claimed: number }
 
 export interface Campaign {
+  recovery?: number; // epoch ms; recipients must claim before this
   id: string;
   name: string;
   organizer: string;
@@ -52,6 +54,7 @@ export interface Campaign {
 }
 
 export interface CreateCampaignInput {
+  recovery?: number; // epoch ms, after end (default: end + 30 days)
   name: string;
   schedule: ScheduleType;
   assetUnit: string;
@@ -109,12 +112,6 @@ function randomChars(n: number, alphabet: string) {
 const fakeAddress = () => `addr_test1q${randomChars(97, BECH32)}`;
 const fakeTxHash = () => randomChars(64, "0123456789abcdef");
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
-
-function notWired(fn: string): never {
-  throw new Error(
-    `${fn}: real chain mode is not wired yet. Set VITE_USE_MOCKS=true, or implement this with MeshJS in src/services/slowdrop.ts.`,
-  );
-}
 
 // ---------- demo seed ----------
 function seedCampaigns(): Campaign[] {
@@ -234,13 +231,13 @@ export function detectWallets(): WalletOption[] {
 }
 
 export async function getWallet(): Promise<WalletSession | null> {
+  if (!env.useMocks) return chain.getWallet();
   return read<WalletSession>(K_WALLET);
 }
 
 export async function connectWallet(walletId: WalletId): Promise<WalletSession> {
   if (!env.useMocks) {
-    // TODO(chain): const wallet = await BrowserWallet.enable(walletId); read address + balances.
-    return notWired("connectWallet");
+    return chain.connectWallet(walletId, WALLETS.find((w) => w.id === walletId)?.name ?? walletId);
   }
   await sleep(700);
   const meta = WALLETS.find((w) => w.id === walletId) ?? WALLETS[0];
@@ -262,11 +259,12 @@ export async function connectWallet(walletId: WalletId): Promise<WalletSession> 
 }
 
 export async function disconnectWallet(): Promise<void> {
+  if (!env.useMocks) return chain.disconnectWallet();
   localStorage.removeItem(K_WALLET);
 }
 
 export async function listCampaigns(address: string, role: Role): Promise<Campaign[]> {
-  if (!env.useMocks) return notWired("listCampaigns");
+  if (!env.useMocks) return chain.listCampaigns(address, role);
   await sleep(200);
   const all = loadCampaigns();
   const mine = role === "organizer"
@@ -276,7 +274,7 @@ export async function listCampaigns(address: string, role: Role): Promise<Campai
 }
 
 export async function createCampaign(input: CreateCampaignInput): Promise<Campaign> {
-  if (!env.useMocks) return notWired("createCampaign");
+  if (!env.useMocks) return chain.createCampaign(input);
   const wallet = requireWallet();
   const balance = wallet.balances.find((b) => b.asset.unit === input.assetUnit);
   if (!balance) throw new Error("That asset is not in your wallet.");
@@ -308,7 +306,7 @@ export async function createCampaign(input: CreateCampaignInput): Promise<Campai
 }
 
 export async function claim(id: string): Promise<TxResult> {
-  if (!env.useMocks) return notWired("claim");
+  if (!env.useMocks) return chain.claim(id);
   const wallet = requireWallet();
   const list = loadCampaigns();
   const c = list.find((x) => x.id === id);
@@ -325,7 +323,7 @@ export async function claim(id: string): Promise<TxResult> {
 }
 
 export async function cancel(id: string): Promise<TxResult> {
-  if (!env.useMocks) return notWired("cancel");
+  if (!env.useMocks) return chain.cancel(id);
   const wallet = requireWallet();
   const list = loadCampaigns();
   const c = list.find((x) => x.id === id);
