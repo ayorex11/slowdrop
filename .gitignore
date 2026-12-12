@@ -1,3 +1,4 @@
+ HEAD
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # IDE and editors
@@ -89,3 +90,35 @@ android-sdk/
 
 .env
 *.env
+
+# Build artifacts
+/target/
+build/
+dist/
+# Generated code (e.g. blueprint bundled into the off-chain library)
+*.generated.ts
+
+# Dependencies
+node_modules/
+
+# Environment
+.env.local
+# The off-chain secrets file (MNEMONIC). The root .env is the shared
+# connection seam and is committed.
+off-chain/.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+.env
+
+devnet/.yaci-devnet.log
+devnet/logs/
+devnet/yaci-cli.history
+>>>>>>> 63455ea1419b8024d3fb655ce362bb008781bdd7
