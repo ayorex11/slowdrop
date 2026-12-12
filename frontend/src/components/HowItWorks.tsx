@@ -12,15 +12,15 @@ const MODES: { id: Mode; label: string }[] = [
 const STEPS: Record<Mode, { title: string; body: string }[]> = {
   create: [
     { title: "Connect your wallet", body: "Choose Lace, Eternl or Vespr on the Cardano preprod network." },
-    { title: "Add recipients", body: "Enter addresses and amounts, then pick the start and end dates." },
+    { title: "Add recipients", body: "Enter addresses and amounts, then pick the start, end and recovery dates." },
     { title: "Lock the funds", body: "The plan is checked first. Then you sign once and the funds are locked." },
-    { title: "Watch and manage", body: "See what has unlocked. Cancel to recover the part not unlocked yet." },
+    { title: "Watch and manage", body: "See what has unlocked. After the recovery date, take back whatever was never claimed." },
   ],
   receive: [
     { title: "Connect your wallet", body: "Use the wallet that the organizer sent the funds to." },
     { title: "Open Receive", body: "Find your campaign and see its schedule." },
     { title: "Watch it unlock", body: "Your balance grows every second as time passes." },
-    { title: "Claim", body: "Claim what has unlocked whenever you like. The rest keeps unlocking." },
+    { title: "Claim", body: "Claim what has unlocked whenever you like, but before the recovery date. The rest keeps unlocking." },
   ],
 };
 

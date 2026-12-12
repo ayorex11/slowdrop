@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { GlassCard, WalletGate } from "@/components/Glass";
 import { useCampaigns, useNow } from "@/hooks/useSlowdrop";
 import { cn } from "@/lib/utils";
-import { findRecipient, fmtAmount, fmtDate, fmtNumber, recipientUnlocked, unlockedFraction } from "@/lib/vesting";
+import { findRecipient, fmtAmount, fmtDate, fmtDateTime, fmtNumber, recipientUnlocked, recoveryOpen, unlockedFraction } from "@/lib/vesting";
 import { claim, type Campaign, type WalletSession } from "@/services/slowdrop";
 
 function statusOf(c: Campaign, now: number): { label: string; live: boolean } {
@@ -104,6 +104,11 @@ function ReceiveView({ wallet }: { wallet: WalletSession }) {
         >
           {claimMut.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Claiming…</> : `Claim ${fmtAmount(claimable, c.asset, 3)}`}
         </button>
+        {c.recovery !== undefined ? (
+          <p className="mt-3 text-xs text-sd-muted" data-testid="claim-before-note">
+            {recoveryOpen(c, now) ? "Recovery is open: claim now." : `Claim before ${fmtDateTime(c.recovery)}.`}
+          </p>
+        ) : null}
       </GlassCard>
 
       <div className="space-y-6 lg:col-span-4">
@@ -111,16 +116,15 @@ function ReceiveView({ wallet }: { wallet: WalletSession }) {
           <h2 className="text-base font-bold">Schedule</h2>
           <ul className="mt-3 text-sm text-sd-muted">
             <li className="border-t border-sd-border py-3" data-testid="schedule-dates">Starts {fmtDate(c.start, "MMM d")}, ends {fmtDate(c.end, "MMM d, yyyy")}</li>
-            {c.schedule === "linear_cliff" && c.cliff !== null ? (
-              <li className="border-t border-sd-border py-3" data-testid="schedule-cliff">
-                Cliff on {fmtDate(c.cliff, "MMM d")}: nothing unlocks before it, then everything built up since the start unlocks at once.
-              </li>
-            ) : null}
             <li className="border-t border-sd-border py-3">Unlocks continuously, a little every second</li>
             <li className="border-t border-sd-border py-3">
               {c.status === "cancelled" && c.cancelledAt
                 ? `Cancelled by the organizer on ${fmtDate(c.cancelledAt, "MMM d")}. You keep everything that had unlocked.`
-                : "Claim any time. Whatever is left keeps unlocking."}
+                : c.recovery !== undefined
+                  ? recoveryOpen(c, now)
+                    ? "The recovery date has passed. The organizer can now take back anything still unclaimed."
+                    : `Claim any time before ${fmtDateTime(c.recovery)}. After that date the organizer can take back anything still unclaimed, including unlocked rewards.`
+                  : "Claim any time. Whatever is left keeps unlocking."}
             </li>
           </ul>
         </GlassCard>

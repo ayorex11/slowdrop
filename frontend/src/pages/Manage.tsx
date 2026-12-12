@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { GlassCard, WalletGate } from "@/components/Glass";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCampaigns, useNow } from "@/hooks/useSlowdrop";
-import { campaignTotal, fmtAmount, fmtNumber, recoverable, unlockedFraction } from "@/lib/vesting";
+import { campaignTotal, fmtAmount, fmtDateTime, fmtNumber, recoveryOpen, unclaimed, unlockedFraction } from "@/lib/vesting";
 import { cancel, type Asset, type Campaign, type WalletSession } from "@/services/slowdrop";
 
 function ManageView({ wallet }: { wallet: WalletSession }) {
@@ -17,7 +17,7 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
 
   const list = isError ? [] : data ?? [];
 
-  const cancelMut = useMutation({
+  const recoverMut = useMutation({
     mutationFn: (id: string) => cancel(id),
     onSuccess: (r) => {
       toast.success(`Recovered ${fmtAmount(r.amount, r.asset)}`, { description: `tx ${r.txHash.slice(0, 10)}…` });
@@ -33,14 +33,14 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
   list.filter((c) => c.status === "active").forEach((c) => {
     const total = campaignTotal(c);
     const s = summary.get(c.asset.unit) ?? { asset: c.asset, locked: 0, unlocked: 0, recoverable: 0 };
-    s.locked += total;
+    s.locked += unclaimed(c);
     s.unlocked += total * unlockedFraction(c, now);
-    s.recoverable += recoverable(c, now);
+    s.recoverable += recoveryOpen(c, now) ? unclaimed(c) : 0;
     summary.set(c.asset.unit, s);
   });
   const sums = [...summary.values()];
 
-  const confirmAmount = confirming ? recoverable(confirming, now) : 0;
+  const confirmAmount = confirming ? unclaimed(confirming) : 0;
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
@@ -61,8 +61,9 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
           {list.map((c, idx) => {
             const total = campaignTotal(c);
             const pct = unlockedFraction(c, now) * 100;
-            const rec = recoverable(c, now);
-            const done = pct >= 100;
+            const left = unclaimed(c);
+            const open = recoveryOpen(c, now);
+            const canRecover = open && left > 0;
             return (
               <div
                 key={c.id}
@@ -75,6 +76,13 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
                   <div className="text-xs text-sd-muted" data-testid="campaign-row-meta">
                     {c.recipients.length} recipient{c.recipients.length === 1 ? "" : "s"} · {fmtAmount(total, c.asset)} locked
                   </div>
+                  {c.recovery !== undefined ? (
+                    <div className="mt-1 text-xs text-sd-muted" data-testid="campaign-row-recovery">
+                      {open
+                        ? "Recovery is open. Recipients should claim now."
+                        : `Recovery opens after ${fmtDateTime(c.recovery)}. Recipients can claim until then.`}
+                    </div>
+                  ) : null}
                 </div>
                 <div>
                   <div className="mb-1.5 text-xs text-sd-muted" data-testid="campaign-row-percent">{fmtNumber(pct, 0)}% unlocked</div>
@@ -82,17 +90,17 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
                 </div>
                 {c.status === "cancelled" ? (
                   <span className="sd-badge sd-badge-fail justify-self-start sm:justify-self-end" data-testid="campaign-row-cancelled">
-                    Cancelled · recovered {fmtAmount(c.recovered, c.asset, 0)}
+                    Recovered {fmtAmount(c.recovered, c.asset, 0)}
                   </span>
                 ) : (
                   <button
                     type="button"
                     className="sd-btn sd-btn-outline justify-self-start sm:justify-self-end"
-                    disabled={done}
+                    disabled={!canRecover}
                     onClick={() => setConfirming(c)}
-                    data-testid="cancel-recover-campaign-button"
+                    data-testid="recover-campaign-button"
                   >
-                    {done ? "Fully unlocked" : `Cancel · recover ${fmtAmount(rec, c.asset, 0)}`}
+                    {left <= 0 ? "Fully claimed" : open ? `Recover ${fmtAmount(left, c.asset, 0)}` : "Recover (locked)"}
                   </button>
                 )}
               </div>
@@ -108,29 +116,29 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
           <ul key={s.asset.unit} className="mt-3 text-sm text-sd-muted" data-testid={`summary-${s.asset.ticker.toLowerCase()}`}>
             <li className="border-t border-sd-border py-3" data-testid="summary-locked">Locked in contracts: {fmtAmount(s.locked, s.asset, 0)}</li>
             <li className="border-t border-sd-border py-3" data-testid="summary-unlocked">Unlocked so far: {fmtAmount(s.unlocked, s.asset, 0)}</li>
-            <li className="border-t border-sd-border py-3" data-testid="summary-recoverable">Recoverable by you: {fmtAmount(s.recoverable, s.asset, 0)}</li>
+            <li className="border-t border-sd-border py-3" data-testid="summary-recoverable">Recoverable by you now: {fmtAmount(s.recoverable, s.asset, 0)}</li>
           </ul>
         ))}
       </GlassCard>
 
-      <Dialog open={confirming !== null} onOpenChange={(o) => { if (!o && !cancelMut.isPending) setConfirming(null); }}>
-        <DialogContent className="sd-pop rounded-2xl" data-testid="cancel-confirm-dialog">
+      <Dialog open={confirming !== null} onOpenChange={(o) => { if (!o && !recoverMut.isPending) setConfirming(null); }}>
+        <DialogContent className="sd-pop rounded-2xl" data-testid="recover-confirm-dialog">
           <DialogHeader>
-            <DialogTitle className="font-heading text-xl">Cancel “{confirming?.name}”?</DialogTitle>
+            <DialogTitle className="font-heading text-xl">Recover “{confirming?.name}”?</DialogTitle>
             <DialogDescription className="text-sd-muted">
-              You get back {confirming ? fmtAmount(confirmAmount, confirming.asset, 3) : ""} that has not unlocked yet. Recipients keep everything already unlocked. This cannot be undone.
+              You get back {confirming ? fmtAmount(confirmAmount, confirming.asset, 3) : ""}, everything recipients have not claimed yet, including rewards that had already unlocked. This cannot be undone. One transaction is sent per recipient.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 border-0 bg-transparent">
-            <DialogClose className="sd-btn sd-btn-outline" disabled={cancelMut.isPending} data-testid="cancel-confirm-keep-button">Keep it running</DialogClose>
+            <DialogClose className="sd-btn sd-btn-outline" disabled={recoverMut.isPending} data-testid="recover-confirm-keep-button">Not now</DialogClose>
             <button
               type="button"
               className="sd-btn sd-btn-primary"
-              disabled={cancelMut.isPending}
-              onClick={() => confirming && cancelMut.mutate(confirming.id)}
-              data-testid="cancel-confirm-submit-button"
+              disabled={recoverMut.isPending}
+              onClick={() => confirming && recoverMut.mutate(confirming.id)}
+              data-testid="recover-confirm-submit-button"
             >
-              {cancelMut.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Cancelling…</> : "Cancel and recover"}
+              {recoverMut.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Recovering…</> : "Recover"}
             </button>
           </DialogFooter>
         </DialogContent>

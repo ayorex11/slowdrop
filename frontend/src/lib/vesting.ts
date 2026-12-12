@@ -33,6 +33,16 @@ export function findRecipient(c: Campaign, address: string): Recipient | undefin
   return c.recipients.find((r) => r.address === address);
 }
 
+/** Everything still unclaimed. Recovery takes all of it, including rewards that have unlocked but were never claimed. */
+export function unclaimed(c: Campaign): number {
+  return c.recipients.reduce((sum, r) => sum + Math.max(0, r.amount - r.claimed), 0);
+}
+
+/** Recovery opens strictly after the recovery date. The 60 s margin covers the clock offset used when the transaction is built. */
+export function recoveryOpen(c: Pick<Campaign, "recovery">, now: number): boolean {
+  return c.recovery !== undefined && now - 60_000 > c.recovery;
+}
+
 export function recoverable(c: Campaign, now: number): number {
   if (c.status === "cancelled") return 0;
   return campaignTotal(c) * (1 - unlockedFraction(c, now));
@@ -53,6 +63,11 @@ export function fmtDate(ms: number, pattern = "MMM d, yyyy"): string {
   return format(new Date(ms), pattern);
 }
 
+/** Unambiguous date and time in the viewer's local time zone, e.g. "12 Jan 2027, 09:30". */
+export function fmtDateTime(ms: number): string {
+  return format(new Date(ms), "d MMM yyyy, HH:mm");
+}
+
 // ---------- pre-lock checks ----------
 export interface DraftRecipient { address: string; amount: number }
 
@@ -62,6 +77,8 @@ export interface CampaignDraft {
   start: number | null;
   end: number | null;
   cliff: number | null;
+  /** epoch ms; null = not picked yet; undefined = not checked (mock mode) */
+  recovery?: number | null;
   recipients: DraftRecipient[];
   lockAmount: number;
   balance: number;
@@ -80,6 +97,9 @@ export function runChecks(d: CampaignDraft): DraftCheck[] {
   if (!d.name.trim()) { scheduleOk = false; scheduleDetail = "Give the campaign a name."; }
   else if (d.start === null || d.end === null) { scheduleOk = false; scheduleDetail = "Pick a start and an end date."; }
   else if (d.end <= d.start) { scheduleOk = false; scheduleDetail = "The end date must be after the start date."; }
+  else if (d.recovery === null) { scheduleOk = false; scheduleDetail = "Pick a recovery date and time."; }
+  else if (d.recovery !== undefined && d.recovery <= d.end) { scheduleOk = false; scheduleDetail = "The recovery date must be after the end date."; }
+  else if (d.recovery !== undefined && d.recovery <= Date.now()) { scheduleOk = false; scheduleDetail = "The recovery date must be in the future."; }
   else if (d.schedule === "linear_cliff" && (d.cliff === null || d.cliff < d.start || d.cliff > d.end)) {
     scheduleOk = false; scheduleDetail = "The cliff date must sit between start and end.";
   }
@@ -87,13 +107,17 @@ export function runChecks(d: CampaignDraft): DraftCheck[] {
   else if (addrs.some((a) => !isValidAddress(a))) { scheduleOk = false; scheduleDetail = "Every recipient needs a valid preprod address (addr_test1…)."; }
   else if (new Set(addrs).size !== addrs.length) { scheduleOk = false; scheduleDetail = "Each address can only appear once."; }
   else if (d.recipients.some((r) => !(r.amount > 0))) { scheduleOk = false; scheduleDetail = "Every recipient needs an amount above 0."; }
+  else if (d.asset.ticker === "ADA" && d.recipients.some((r) => r.amount < 2)) { scheduleOk = false; scheduleDetail = "Every recipient needs at least 2 ₳, the Cardano minimum for a locked output."; }
 
-  const fundedOk = d.lockAmount > 0 && d.lockAmount <= d.balance + 1e-9;
+  // Fees and change buffer used by the off-chain validation: 1 ₳ plus 0.2 ₳ per recipient.
+  const buffer = d.asset.ticker === "ADA" ? 1 + 0.2 * d.recipients.length : 0;
+  const needed = d.lockAmount + buffer;
+  const fundedOk = d.lockAmount > 0 && needed <= d.balance + 1e-9;
   const fundedDetail = d.lockAmount <= 0
     ? "Enter an amount to lock."
     : fundedOk
       ? `Your wallet holds ${fmtAmount(d.balance, d.asset)}.`
-      : `You need ${fmtAmount(d.lockAmount, d.asset)} but hold ${fmtAmount(d.balance, d.asset)}.`;
+      : `You need ${fmtAmount(needed, d.asset)} (amount plus fees) but hold ${fmtAmount(d.balance, d.asset)}.`;
 
   const diff = d.lockAmount - sum;
   const leftoverOk = d.lockAmount > 0 && Math.abs(diff) < 1e-6;

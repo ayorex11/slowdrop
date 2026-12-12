@@ -1,47 +1,36 @@
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { addDays, startOfDay } from "date-fns";
-import { CalendarIcon, Loader2, Plus, Upload, X } from "lucide-react";
+import { addDays, format, startOfMinute } from "date-fns";
+import { Loader2, Plus, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { GlassCard, WalletGate } from "@/components/Glass";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { readDisplayName } from "@/hooks/useSlowdrop";
 import { cn } from "@/lib/utils";
-import { fmtAmount, fmtDate, fmtNumber, isValidAddress, parseRecipientsCsv, runChecks } from "@/lib/vesting";
-import { createCampaign, type ScheduleType, type WalletSession } from "@/services/slowdrop";
-
-const SCHEDULE_LABELS: Record<ScheduleType, string> = {
-  linear: "Linear (continuous unlock)",
-  linear_cliff: "Linear + cliff",
-};
+import { fmtAmount, fmtNumber, isValidAddress, parseRecipientsCsv, runChecks } from "@/lib/vesting";
+import { createCampaign, type WalletSession } from "@/services/slowdrop";
 
 interface Row { key: string; address: string; amount: string }
 let rowSeq = 0;
 const newRow = (address = "", amount = ""): Row => ({ key: `r${++rowSeq}`, address, amount });
 
-function DateField({ label, value, onChange, testId }: { label: string; value: Date | undefined; onChange: (d: Date | undefined) => void; testId: string }) {
-  const [open, setOpen] = useState(false);
+const toInput = (ms: number | undefined) => (ms === undefined ? "" : format(new Date(ms), "yyyy-MM-dd'T'HH:mm"));
+
+function DateTimeField({ label, value, onChange, testId }: { label: string; value: number | undefined; onChange: (ms: number | undefined) => void; testId: string }) {
   return (
-    <div>
+    <label className="block">
       <span className="sd-label">{label}</span>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger className="sd-input flex items-center justify-between text-left" data-testid={testId}>
-          <span className={cn(!value && "text-sd-muted")}>{value ? fmtDate(value.getTime()) : "Pick a date"}</span>
-          <CalendarIcon className="h-4 w-4 text-sd-muted" />
-        </PopoverTrigger>
-        <PopoverContent className="sd-pop w-auto rounded-2xl p-2" align="start">
-          <Calendar
-            mode="single"
-            selected={value}
-            onSelect={(d) => { onChange(d); setOpen(false); }}
-            defaultMonth={value}
-          />
-        </PopoverContent>
-      </Popover>
-    </div>
+      <input
+        type="datetime-local"
+        className="sd-input dark:[color-scheme:dark]"
+        value={toInput(value)}
+        onChange={(e) => {
+          const t = e.target.value ? new Date(e.target.value).getTime() : NaN;
+          onChange(Number.isFinite(t) ? t : undefined);
+        }}
+        data-testid={testId}
+      />
+    </label>
   );
 }
 
@@ -51,11 +40,11 @@ function CreateForm({ wallet }: { wallet: WalletSession }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
-  const [schedule, setSchedule] = useState<ScheduleType>("linear");
-  const [assetUnit, setAssetUnit] = useState(wallet.balances[0]?.asset.unit ?? "lovelace");
-  const [start, setStart] = useState<Date | undefined>(() => startOfDay(new Date()));
-  const [end, setEnd] = useState<Date | undefined>(() => addDays(startOfDay(new Date()), 90));
-  const [cliff, setCliff] = useState<Date | undefined>(() => addDays(startOfDay(new Date()), 30));
+  const assetUnit = wallet.balances[0]?.asset.unit ?? "lovelace";
+  const [start, setStart] = useState<number | undefined>(() => startOfMinute(new Date()).getTime());
+  const [end, setEnd] = useState<number | undefined>(() => addDays(startOfMinute(new Date()), 30).getTime());
+  const [recovery, setRecovery] = useState<number | undefined>(() => addDays(startOfMinute(new Date()), 60).getTime());
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [rows, setRows] = useState<Row[]>(() => [newRow()]);
   const [lockInput, setLockInput] = useState<string | null>(null); // null = follow recipients total
 
@@ -69,17 +58,18 @@ function CreateForm({ wallet }: { wallet: WalletSession }) {
     () =>
       runChecks({
         name,
-        schedule,
-        start: start?.getTime() ?? null,
-        end: end?.getTime() ?? null,
-        cliff: schedule === "linear_cliff" ? cliff?.getTime() ?? null : null,
+        schedule: "linear",
+        start: start ?? null,
+        end: end ?? null,
+        cliff: null,
+        recovery: recovery ?? null,
         recipients: parsed,
         lockAmount,
         balance: balance.amount,
         asset,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [name, schedule, start, end, cliff, rows, lockAmount, balance.amount, asset],
+    [name, start, end, recovery, rows, lockAmount, balance.amount, asset],
   );
   const allPassed = checks.every((c) => c.passed);
 
@@ -87,11 +77,12 @@ function CreateForm({ wallet }: { wallet: WalletSession }) {
     mutationFn: () =>
       createCampaign({
         name,
-        schedule,
+        schedule: "linear",
         assetUnit,
-        start: start!.getTime(),
-        end: end!.getTime(),
-        cliff: schedule === "linear_cliff" ? cliff!.getTime() : null,
+        start: start!,
+        end: end!,
+        cliff: null,
+        recovery: recovery!,
         recipients: parsed,
         lockAmount,
         organizerName: readDisplayName(wallet.address) || undefined,
@@ -129,36 +120,16 @@ function CreateForm({ wallet }: { wallet: WalletSession }) {
             <input className="sd-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Q4 Creator Rewards" maxLength={80} data-testid="campaign-name-input" />
           </label>
           <div>
-            <span className="sd-label">Schedule</span>
-            <Select value={schedule} onValueChange={(v: string) => setSchedule(v as ScheduleType)}>
-              <SelectTrigger className="h-11 w-full rounded-xl border-sd-border bg-[var(--sd-input)] px-3.5 text-sd-text" data-testid="campaign-schedule-select">
-                <SelectValue>{(v) => SCHEDULE_LABELS[v as ScheduleType]}</SelectValue>
-              </SelectTrigger>
-              <SelectContent className="sd-pop rounded-xl">
-                <SelectItem value="linear" data-testid="schedule-option-linear">{SCHEDULE_LABELS.linear}</SelectItem>
-                <SelectItem value="linear_cliff" data-testid="schedule-option-cliff">{SCHEDULE_LABELS.linear_cliff}</SelectItem>
-              </SelectContent>
-            </Select>
+            <span className="sd-label">Asset and schedule</span>
+            <div className="sd-input flex items-center text-sd-muted">ADA · unlocks continuously (linear)</div>
           </div>
-          <DateField label="Start" value={start} onChange={setStart} testId="campaign-start-date-input" />
-          <DateField label="End" value={end} onChange={setEnd} testId="campaign-end-date-input" />
-          {schedule === "linear_cliff" ? (
-            <DateField label="Cliff (nothing unlocks before this date)" value={cliff} onChange={setCliff} testId="campaign-cliff-date-input" />
-          ) : null}
-          <div>
-            <span className="sd-label">Asset</span>
-            <Select value={assetUnit} onValueChange={(v: string) => { setAssetUnit(v); }}>
-              <SelectTrigger className="h-11 w-full rounded-xl border-sd-border bg-[var(--sd-input)] px-3.5 text-sd-text" data-testid="campaign-asset-select">
-                <SelectValue>{(v) => wallet.balances.find((b) => b.asset.unit === v)?.asset.ticker ?? ""}</SelectValue>
-              </SelectTrigger>
-              <SelectContent className="sd-pop rounded-xl">
-                {wallet.balances.map((b) => (
-                  <SelectItem key={b.asset.unit} value={b.asset.unit} data-testid={`asset-option-${b.asset.ticker.toLowerCase()}`}>
-                    {b.asset.ticker} · {fmtNumber(b.amount, 0)} available
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <DateTimeField label="Start" value={start} onChange={setStart} testId="campaign-start-date-input" />
+          <DateTimeField label="End (fully unlocked)" value={end} onChange={setEnd} testId="campaign-end-date-input" />
+          <div className="sm:col-span-2">
+            <DateTimeField label="Recovery date" value={recovery} onChange={setRecovery} testId="campaign-recovery-date-input" />
+            <p className="mt-1.5 text-xs text-sd-muted" data-testid="recovery-note">
+              You cannot take funds back before this date. After it you can recover everything still unclaimed, including unlocked rewards, so recipients should claim before it. Times are in your local time zone ({timeZone}).
+            </p>
           </div>
         </div>
 
