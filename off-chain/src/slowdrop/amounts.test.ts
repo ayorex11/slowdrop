@@ -22,4 +22,9 @@ describe("computeAmounts", () => {
   it("releases everything after the end", () => {
     expect(computeAmounts(p, 2500).claimable).toBe(100_000_000n);
   });
+  it("does not offer a claim that the minimum-ada floor would swallow", () => {
+    // 98% vested, 1.5 ADA still at the script: nothing can be claimed yet
+    const a = computeAmounts({ ...p, total: 10_000_000n, remaining: 1_500_000n }, 1980);
+    expect(a.claimable).toBe(0n);
+  });
 });

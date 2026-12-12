@@ -21,28 +21,42 @@ A Cardano app where a project or DAO locks rewards for its community, and the re
 
 - [cardano-init](https://github.com/input-output-hk/cardano-init): project scaffold, including the starter gift card example
 - [ContractsLibrary](https://github.com/input-output-hk/contracts-library): linear vesting validator and MeshJS builders (not written by us)
-- Aiken, MeshJS, Yaci DevKit
+- Aiken, MeshJS, Yaci DevKit, React and Vite
 
-Our work is the campaign layer, campaign validation, position queries, amount calculations and tests.
+Our work is the campaign layer, campaign validation, position queries, amount calculations, the frontend and the tests.
 
 ## Setup
 
-Use Linux, macOS or GitHub Codespaces (Yaci DevKit does not run on Windows). You need Node.js 22+, [just](https://github.com/casey/just), [Aiken](https://aiken-lang.org) 1.1.24 and Yaci DevKit (`npm install -g @bloxbean/yaci-devkit`).
+Use Linux, macOS or GitHub Codespaces (Yaci DevKit does not run on Windows). You need Node.js 22+, [yarn](https://yarnpkg.com), [just](https://github.com/casey/just), [Aiken](https://aiken-lang.org) 1.1.24 and Yaci DevKit (`npm install -g @bloxbean/yaci-devkit`).
 
 ```bash
 cp .env.example .env                        # network: preprod
 cp off-chain/.env.example off-chain/.env.local
 ```
 
-For preprod, put your Demeter Blockfrost key and a **test** wallet mnemonic in `off-chain/.env.local`. Never commit that file.
+For the off-chain preprod script, put your Demeter Blockfrost key and a **test** wallet mnemonic in `off-chain/.env.local`. Never commit that file.
+
+## Run the frontend on preprod
+
+```bash
+cp frontend/.env.example frontend/.env.local   # set VITE_PROVIDER_KEY to your Demeter preprod Blockfrost key
+just frontend                                  # opens http://localhost:3000
+```
+
+Use a CIP-30 wallet (for example Lace or Eternl) switched to **Preprod**. The provider key is bundled into the browser app, so use a throwaway key, never one that carries funds or secrets.
 
 ## Commands
 
 | Task | Command |
 |---|---|
 | Build | `just build` |
+
 | All tests; devnet may be skipped if Yaci DevKit is unavailable | `just test` |
 | Require the devnet end-to-end test to run (stop any running devnet first) | `CARDANO_INIT_REQUIRE_DEVNET=1 just test` |
+
+| All tests, including devnet end-to-end (stop any running devnet first) | `just test` |
+| Frontend on preprod | `just frontend` |
+
 | Persistent devnet | `just -f devnet/Justfile dev` |
 
 ## Library functions
@@ -55,6 +69,12 @@ For preprod, put your Demeter Blockfrost key and a **test** wallet mnemonic in `
 | `computeAmounts` | Total, unlocked, claimed and claimable |
 | `claimPosition` | Returns library transaction parts for a beneficiary claim |
 | `recoverPosition` | Returns library transaction parts for organizer recovery, with a strict-after guard |
+
+## Tested limits
+
+A full batch of 40 recipients locks in one transaction on a local devnet (6,440 of 16,384 bytes), covered by an integration test. Claims near the end of a schedule keep a 1.5 ada minimum at the script until the end date; a devnet test covers this.
+
+The ContractsLibrary validators are deployed unmodified and come pre-tested.
 
 ## Known limitations
 
@@ -74,6 +94,13 @@ The latest recorded checks were run in an isolated WSL Linux copy containing the
 
 These results are the recorded WSL run; they should not be described as a fresh run in a Windows checkout.
 
+- Campaign names are not stored on-chain; the frontend keeps them on the organizer's device.
+- Position queries scan every UTxO at the shared vesting script address, which is fine for a demo but slows as usage grows.
+- Claiming needs a little ada in the recipient's wallet for fees and collateral.
+- Finished or recovered positions disappear from the lists.
+- Recovery sends one transaction per recipient.
+
+
 ## Preprod deployment
 
 | Item | Value |
@@ -89,6 +116,8 @@ Recorded Preprod transaction references (their current explorer status and trans
 - [Claim](https://preprod.cardanoscan.io/transaction/98eb1f3fbc0d208fdecf8391cc8b3c3c4f5a3b3260b763371c9dcaa3df650efe)
 - [Recover](https://preprod.cardanoscan.io/transaction/eef15ecbbad0044af92140a1411d655c5c8e2bfcc6de7e6904999e4144f34fdc)
 
+
 Confirm each transaction's action, confirmation status and association with the documented script before relying on these links. Do not run the signing script below just to verify existing evidence; it submits new transactions.
+
 
 To repeat it, set up `off-chain/.env.local`, then run from `off-chain/`: `npm run bundle-blueprint && npx tsx scripts/preprod.ts`

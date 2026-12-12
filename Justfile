@@ -47,3 +47,7 @@ test: build-on-chain test-on-chain test-off-chain test-integration
 clean:
     just -f on-chain/Justfile clean
     just
+# Run the web app against preprod (copy frontend/.env.example to frontend/.env.local first)
+frontend:
+    just build-off-chain
+    cd frontend && yarn install && yarn dev
