@@ -21,23 +21,29 @@ A Cardano app where a project or DAO locks rewards for its community, and the re
 
 - [cardano-init](https://github.com/input-output-hk/cardano-init): project scaffold, including the starter gift card example
 - [ContractsLibrary](https://github.com/input-output-hk/contracts-library): linear vesting validator and MeshJS builders (not written by us)
-- Aiken, MeshJS, Yaci DevKit
+- Aiken, MeshJS, Yaci DevKit, React and Vite
 
-Our work is the campaign layer, campaign validation, position queries, amount calculations and tests.
+Our work is the campaign layer, campaign validation, position queries, amount calculations, the frontend and the tests.
 
 ## Setup
 
-Use Linux, macOS or GitHub Codespaces (Yaci DevKit does not run on Windows). You need Node.js 22+, [just](https://github.com/casey/just), [Aiken](https://aiken-lang.org) 1.1.24 and Yaci DevKit (`npm install -g @bloxbean/yaci-devkit`).
+Use Linux, macOS or GitHub Codespaces (Yaci DevKit does not run on Windows). You need Node.js 22+, [yarn](https://yarnpkg.com), [just](https://github.com/casey/just), [Aiken](https://aiken-lang.org) 1.1.24 and Yaci DevKit (`npm install -g @bloxbean/yaci-devkit`).
 
 ```bash
 cp .env.example .env                        # network: preprod
 cp off-chain/.env.example off-chain/.env.local
 ```
 
-For preprod, put your Demeter Blockfrost key and a **test** wallet mnemonic in `off-chain/.env.local`. Never commit that file.
+For the off-chain preprod script, put your Demeter Blockfrost key and a **test** wallet mnemonic in `off-chain/.env.local`. Never commit that file.
 
-## External Builds
-A full batch of 40 recipients locks in one transaction on a local devnet (6440 of 16,384 bytes), covered by an integration test.
+## Run the frontend on preprod
+
+```bash
+cp frontend/.env.example frontend/.env.local   # set VITE_PROVIDER_KEY to your Demeter preprod Blockfrost key
+just frontend                                  # opens http://localhost:3000
+```
+
+Use a CIP-30 wallet (for example Lace or Eternl) switched to **Preprod**. The provider key is bundled into the browser app, so use a throwaway key, never one that carries funds or secrets.
 
 ## Commands
 
@@ -45,6 +51,7 @@ A full batch of 40 recipients locks in one transaction on a local devnet (6440 o
 |---|---|
 | Build | `just build` |
 | All tests, including devnet end-to-end (stop any running devnet first) | `just test` |
+| Frontend on preprod | `just frontend` |
 | Persistent devnet | `just -f devnet/Justfile dev` |
 
 ## Library functions
@@ -58,11 +65,15 @@ A full batch of 40 recipients locks in one transaction on a local devnet (6440 o
 | `claimPosition` | Claims the unlocked part |
 | `recoverPosition` | Organizer recovery after the recovery date |
 
+## Tested limits
+
+A full batch of 40 recipients locks in one transaction on a local devnet (6,440 of 16,384 bytes), covered by an integration test. Claims near the end of a schedule keep a 1.5 ada minimum at the script until the end date; a devnet test covers this.
+
 ## Known limitations
 
 - The vesting contract does not validate the lock transaction, so always build locks through `campaignBatches`.
 - Only ada rewards are supported.
-- Campaign names are not stored on-chain.
+- Campaign names are not stored on-chain; the frontend keeps them on the organizer's device.
 
 ## Preprod deployment
 
