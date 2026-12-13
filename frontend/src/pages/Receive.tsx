@@ -4,7 +4,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { GlassCard, WalletGate } from "@/components/Glass";
+import { HistoryCard } from "@/components/HistoryCard";
 import { useCampaigns, useNow } from "@/hooks/useSlowdrop";
+import { useHistory } from "@/lib/history";
 import { cn } from "@/lib/utils";
 import { findRecipient, fmtAmount, fmtDate, fmtDateTime, fmtNumber, recipientUnlocked, recoveryOpen, unlockedFraction } from "@/lib/vesting";
 import { claim, type Campaign, type WalletSession } from "@/services/slowdrop";
@@ -17,7 +19,7 @@ function statusOf(c: Campaign, now: number): { label: string; live: boolean } {
   return { label: "Live", live: true };
 }
 
-function ReceiveView({ wallet }: { wallet: WalletSession }) {
+function ReceiveMain({ wallet }: { wallet: WalletSession }) {
   const { data: campaigns, isLoading, isError } = useCampaigns(wallet.address, "recipient");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const now = useNow(1000);
@@ -150,6 +152,16 @@ function ReceiveView({ wallet }: { wallet: WalletSession }) {
           </GlassCard>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function ReceiveView({ wallet }: { wallet: WalletSession }) {
+  const history = useHistory(wallet.address, ["claimed"]);
+  return (
+    <div className="space-y-6">
+      <ReceiveMain wallet={wallet} />
+      <HistoryCard i={3} title="Claim history" entries={history} empty="Nothing claimed yet. Your claims are listed here." testId="claim-history" />
     </div>
   );
 }

@@ -4,8 +4,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { GlassCard, WalletGate } from "@/components/Glass";
+import { HistoryCard } from "@/components/HistoryCard";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCampaigns, useNow } from "@/hooks/useSlowdrop";
+import { useHistory } from "@/lib/history";
 import { campaignTotal, fmtAmount, fmtDateTime, fmtNumber, recoveryOpen, unclaimed, unlockedFraction } from "@/lib/vesting";
 import { cancel, type Asset, type Campaign, type WalletSession } from "@/services/slowdrop";
 
@@ -14,6 +16,7 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
   const now = useNow(1000);
   const qc = useQueryClient();
   const [confirming, setConfirming] = useState<Campaign | null>(null);
+  const history = useHistory(wallet.address, ["created", "recovered"]);
 
   const list = isError ? [] : data ?? [];
 
@@ -44,7 +47,8 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-      <GlassCard i={0} className="min-h-[24rem] lg:col-span-8" data-testid="organizer-campaign-card">
+      <div className="space-y-6 lg:col-span-8">
+      <GlassCard i={0} className="min-h-[24rem]" data-testid="organizer-campaign-card">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Your campaigns</h1>
@@ -108,6 +112,9 @@ function ManageView({ wallet }: { wallet: WalletSession }) {
           })}
         </div>
       </GlassCard>
+
+      <HistoryCard i={2} title="Campaign history" entries={history} empty="No campaigns yet. Campaigns you create and recover are listed here." testId="organizer-history" />
+      </div>
 
       <GlassCard i={1} className="min-h-[24rem] lg:col-span-4" data-testid="treasury-summary-panel">
         <h2 className="text-base font-bold">Summary</h2>

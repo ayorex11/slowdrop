@@ -14,6 +14,7 @@ import {
   recoverPosition,
   type ChainPosition,
 } from "slowdrop-off-chain";
+import { addHistory } from "@/lib/history";
 import { env } from "@/lib/env";
 import type { Campaign, CreateCampaignInput, Role, TxResult, WalletId, WalletSession } from "./slowdrop";
 
@@ -134,6 +135,16 @@ export async function createCampaign(input: CreateCampaignInput): Promise<Campai
     firstHash ||= txHash;
   }
 
+  addHistory({
+    kind: "created",
+    wallet: session.address,
+    campaignId: firstHash,
+    name: meta.name,
+    amount: input.recipients.reduce((sum, r) => sum + r.amount, 0),
+    recipients: input.recipients.length,
+    txHash: firstHash,
+  });
+
   return {
     id: firstHash,
     name: meta.name,
@@ -204,6 +215,14 @@ export async function claim(id: string): Promise<TxResult> {
   if (claimable <= 0n) throw new Error("Nothing to claim yet.");
 
   const txHash = await submit(claimPosition(mine, validFrom), wallet);
+  addHistory({
+    kind: "claimed",
+    wallet: session.address,
+    campaignId: id,
+    name: readMeta()[id]?.name ?? `Campaign ${id.slice(0, 8)}`,
+    amount: toAda(claimable),
+    txHash,
+  });
   return { txHash, amount: toAda(claimable), asset: ADA };
 }
 
@@ -221,9 +240,22 @@ export async function cancel(id: string): Promise<TxResult> {
 
   let txHash = "";
   let total = 0n;
-  for (const p of mine) { // one transaction per recipient position for now
-    txHash = await submit(recoverPosition(p, validFrom), wallet);
-    total += p.remaining;
+  try {
+    for (const p of mine) { // one transaction per recipient position for now
+      txHash = await submit(recoverPosition(p, validFrom), wallet);
+      total += p.remaining;
+    }
+  } finally {
+    if (total > 0n) { // log what was recovered even if a later position failed
+      addHistory({
+        kind: "recovered",
+        wallet: session.address,
+        campaignId: id,
+        name: readMeta()[id]?.name ?? `Campaign ${id.slice(0, 8)}`,
+        amount: toAda(total),
+        txHash,
+      });
+    }
   }
   return { txHash, amount: toAda(total), asset: ADA };
 }

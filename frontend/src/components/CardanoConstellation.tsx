@@ -68,6 +68,7 @@ function Constellation({ coins, logoSize }: { coins: Coin[]; logoSize: number })
   const { motionOff } = usePrefs();
   const coinRefs = useRef<(SVGGElement | null)[]>([]);
   const pathRefs = useRef<(SVGPathElement | null)[][]>(coins.map(() => []));
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const apply = (tSec: number) => {
@@ -83,25 +84,33 @@ function Constellation({ coins, logoSize }: { coins: Coin[]; logoSize: number })
       return;
     }
     let raf = 0;
+    let last = 0;
+    let visible = true;
     const t0 = performance.now();
     const loop = (t: number) => {
-      apply((t - t0) / 1000);
       raf = requestAnimationFrame(loop);
+      if (!visible || t - last < 33) return; // ~30 fps is plenty for a slow drift, and skips work while scrolled away
+      last = t;
+      apply((t - t0) / 1000);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    const el = rootRef.current;
+    const io = el ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }) : null;
+    if (el && io) io.observe(el);
+    return () => {
+      cancelAnimationFrame(raf);
+      io?.disconnect();
+    };
   }, [motionOff, coins]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-0 mx-auto w-full max-w-[1100px]" style={{ aspectRatio: `${W} / ${H}` }} aria-hidden data-testid="home-constellation">
+    <div ref={rootRef} className="pointer-events-none absolute inset-x-0 top-0 z-0 mx-auto w-full max-w-[1100px]" style={{ aspectRatio: `${W} / ${H}` }} aria-hidden data-testid="home-constellation">
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
-          <filter id="sd-blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="4" />
-          </filter>
-          <filter id="sd-coin-glow" x="-80%" y="-80%" width="260%" height="260%">
-            <feGaussianBlur stdDeviation="9" />
-          </filter>
+          <radialGradient id="sd-coin-halo">
+            <stop offset="45%" stopColor="#2F62FF" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#2F62FF" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id="sd-coin-fill" cx="35%" cy="30%" r="75%">
             <stop offset="0%" stopColor="#8FACFF" />
             <stop offset="55%" stopColor="#2F62FF" />
@@ -115,7 +124,7 @@ function Constellation({ coins, logoSize }: { coins: Coin[]; logoSize: number })
           };
           return (
             <g key={`s${i}`}>
-              <path ref={setRef(0)} d={d} className="sd-stream-glow" filter="url(#sd-blur)" />
+              <path ref={setRef(0)} d={d} className="sd-stream-glow" />
               <path ref={setRef(1)} d={d} className="sd-stream-line" />
               <path ref={setRef(2)} d={d} className="sd-stream-dots" style={{ animationDelay: `${-i * 0.45}s` }} />
             </g>
@@ -123,7 +132,7 @@ function Constellation({ coins, logoSize }: { coins: Coin[]; logoSize: number })
         })}
         {coins.map((c, i) => (
           <g key={`c${i}`} ref={(el) => { coinRefs.current[i] = el; }} data-testid={`home-coin-${i}`}>
-            <circle cx={c.x} cy={c.y} r={c.r + 6} fill="#2F62FF" opacity="0.55" filter="url(#sd-coin-glow)" />
+            <circle cx={c.x} cy={c.y} r={c.r + 20} fill="url(#sd-coin-halo)" />
             <clipPath id={`sd-coin-clip-${i}`}>
               <circle cx={c.x} cy={c.y} r={c.r} />
             </clipPath>
@@ -147,7 +156,8 @@ function Constellation({ coins, logoSize }: { coins: Coin[]; logoSize: number })
         className="absolute"
         style={{ left: `${(LOGO.x / W) * 100}%`, top: `${(LOGO.y / H) * 100}%`, width: `${(logoSize / W) * 100}%`, transform: "translate(-50%, -50%)" }}
       >
-        <div className="sd-logo-pulse" style={{ color: "var(--sd-logo, #ffffff)" }}>
+        <div className="absolute inset-[-45%]" style={{ background: "radial-gradient(circle, rgb(var(--sd-accent-rgb) / 0.4) 0%, transparent 62%)" }} />
+        <div className="sd-logo-pulse relative" style={{ color: "var(--sd-logo, #ffffff)" }}>
           <CardanoMark className="h-auto w-full" title="Cardano" />
         </div>
       </div>

@@ -2,6 +2,8 @@
 
 A Cardano app where a project or DAO locks rewards for its community, and the rewards unlock linearly on a fixed schedule enforced by a smart contract. Built for the Cardano DevX Hackathon 2026.
 
+**Live app (Cardano preprod):** https://slowdrop.vercel.app. Use a wallet set to preprod (Lace, Eternl or Vespr). If none is installed, the app sends you to the Chrome Web Store.
+
 ## Team
 
 | Member | Role |
@@ -74,6 +76,7 @@ The ContractsLibrary vesting logic is used unmodified. `on-chain/validators/line
 
 ## Known limitations
 
+- Campaign history (Manage) and claim history (Receive) are saved in your browser for your wallet. They are not stored on-chain, so a different browser starts empty.
 - The vesting contract does not validate the lock transaction, so always build locks through `campaignBatches`.
 - Position lookup reads outputs at the vesting script address. It does not prove that each output was created through `campaignBatches`, so treat positions as application data, not proof that a lock was validated.
 - After the recovery date the organizer can reclaim everything unclaimed, including unlocked rewards. Recipients must claim before it.

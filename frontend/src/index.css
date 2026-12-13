@@ -146,12 +146,19 @@
   body {
     color: var(--sd-text);
     background-color: var(--sd-bg);
+    min-height: 100vh;
+    transition: background-color 300ms ease-out, color 300ms ease-out;
+  }
+  /* Glow gradients live on a fixed layer so scrolling never repaints them. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       radial-gradient(circle at 88% 8%, var(--sd-glow-a) 0%, transparent 45%),
       radial-gradient(circle at 8% 92%, var(--sd-glow-b) 0%, transparent 45%);
-    background-attachment: fixed;
-    min-height: 100vh;
-    transition: background-color 300ms ease-out, color 300ms ease-out;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
@@ -165,8 +172,8 @@
   /* ---------- Glass cards ---------- */
   .sd-glass {
     background: var(--sd-surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--sd-border);
     border-radius: 20px;
     box-shadow:
@@ -289,7 +296,6 @@
     border-color: var(--sd-border);
     color: var(--sd-text);
     font-weight: 500;
-    backdrop-filter: blur(14px);
   }
 
   .sd-wallet {
@@ -301,7 +307,6 @@
     background-color: var(--sd-surface);
     border-color: var(--sd-border);
     color: var(--sd-text);
-    backdrop-filter: blur(14px);
   }
 
   .sd-input {
@@ -472,13 +477,14 @@
 /* ---------- Home: constellation ---------- */
 .sd-logo-pulse {
   animation: sd-pulse 6s ease-in-out infinite;
-  filter: drop-shadow(0 0 18px rgb(var(--sd-accent-rgb) / 0.75)) drop-shadow(0 0 42px rgb(var(--sd-accent-rgb) / 0.45));
+  will-change: transform;
 }
 .sd-stream-glow {
   fill: none;
   stroke: var(--sd-stream);
-  stroke-width: 6;
-  opacity: 0.45;
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.2;
 }
 .sd-stream-line {
   fill: none;
@@ -498,6 +504,7 @@
 :root:not(.dark) .sd-stream-dots { stroke: #E8EFFF; }
 
 /* ---------- Background drifting logos ---------- */
+.sd-drift-a, .sd-drift-b, .sd-drift-c { will-change: transform; }
 .sd-drift-a { animation: sd-drift-a var(--d, 30s) ease-in-out infinite alternate; }
 .sd-drift-b { animation: sd-drift-b var(--d, 30s) ease-in-out infinite alternate; }
 .sd-drift-c { animation: sd-drift-c var(--d, 30s) ease-in-out infinite alternate; }

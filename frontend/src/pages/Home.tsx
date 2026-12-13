@@ -31,6 +31,13 @@ export default function Home() {
     return () => cancelAnimationFrame(raf);
   }, [hash, motionOff]);
   const onConnect = async (id: WalletId) => {
+    // Not installed: send the user to the Chrome Web Store instead of failing with a wallet error.
+    const option = detectWallets().find((w) => w.id === id);
+    if (option && !option.detected) {
+      window.open(option.storeUrl, "_blank", "noopener,noreferrer");
+      toast(`${option.name} is not installed`, { description: "Opening the Chrome Web Store. Install it, then refresh this page." });
+      return;
+    }
     setConnecting(id);
     try {
       const session = await connectWallet(id);
@@ -38,7 +45,8 @@ export default function Home() {
       toast.success(`${session.walletName} connected`, { description: `${env.networkLabel} test network` });
       navigate("/receive");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not connect wallet");
+      const msg = e instanceof Error ? e.message : "";
+      toast.error(/enable|declin|refus|reject/i.test(msg) ? "Could not connect. Unlock your wallet, approve the request and try again." : msg || "Could not connect wallet");
     } finally {
       setConnecting(null);
     }

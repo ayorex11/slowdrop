@@ -1,6 +1,8 @@
+import { useLocation } from "react-router-dom";
 import { CardanoMark } from "@/components/CardanoMark";
 
-// 7 faint Cardano icons drifting behind every page. Fixed, full-screen, never clickable.
+// 7 faint Cardano icons behind every page. Fixed, full-screen, never clickable.
+// They only drift on the home page: moving pixels under blurred cards on every page made the app lag.
 const ICONS = [
   { size: 200, top: "8%", left: "4%", opacity: 0.1, anim: "sd-drift-a", d: "34s", delay: "-4s" },
   { size: 120, top: "14%", left: "78%", opacity: 0.12, anim: "sd-drift-b", d: "28s", delay: "-11s" },
@@ -12,12 +14,13 @@ const ICONS = [
 ];
 
 export function CardanoBackground() {
+  const drift = useLocation().pathname === "/";
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden" data-testid="cardano-background">
       {ICONS.map((ic, i) => (
         <div
           key={i}
-          className={`absolute ${ic.anim}`}
+          className={`absolute ${drift ? ic.anim : ""}`}
           style={{
             top: ic.top,
             left: ic.left,

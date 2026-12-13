@@ -30,7 +30,7 @@ export interface WalletSession {
   balances: WalletBalance[];
 }
 
-export interface WalletOption { id: WalletId; name: string; detected: boolean }
+export interface WalletOption { id: WalletId; name: string; detected: boolean; storeUrl: string }
 
 export interface Recipient { address: string; amount: number; claimed: number }
 
@@ -76,10 +76,10 @@ export const SNEK: Asset = {
   name: "Snek (demo token)",
 };
 
-const WALLETS: { id: WalletId; name: string }[] = [
-  { id: "lace", name: "Lace" },
-  { id: "eternl", name: "Eternl" },
-  { id: "vespr", name: "Vespr" },
+const WALLETS: { id: WalletId; name: string; storeUrl: string }[] = [
+  { id: "lace", name: "Lace", storeUrl: "https://chromewebstore.google.com/detail/lace/gafhhkghbfjjkeiendhlofajokpaflmk" },
+  { id: "eternl", name: "Eternl", storeUrl: "https://chromewebstore.google.com/detail/eternl/kmhcihpebfmpgmihbkipmjlmmioameka" },
+  { id: "vespr", name: "Vespr", storeUrl: "https://chromewebstore.google.com/detail/vespr-wallet/bedogdpgdnifilpgeianmmdabklhfkcn" },
 ];
 
 export const DEMO_ADDRESS =
