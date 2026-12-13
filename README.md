@@ -100,4 +100,11 @@ End-to-end run on preprod (lock, claim, recover):
 - [Claim](https://preprod.cardanoscan.io/transaction/98eb1f3fbc0d208fdecf8391cc8b3c3c4f5a3b3260b763371c9dcaa3df650efe)
 - [Recover](https://preprod.cardanoscan.io/transaction/eef15ecbbad0044af92140a1411d655c5c8e2bfcc6de7e6904999e4144f34fdc)
 
+Browser run on preprod (frontend with a Lace wallet):
+
+- [Lock 5 ada](https://preprod.cardanoscan.io/transaction/b596f8efd190769deebddeefbd07740e96a1229092daec8f43b7b7728c4961bc)
+- [Recover after the recovery date](https://preprod.cardanoscan.io/transaction/3ffaecba6ca6bc02a5a98b101dfba76d5c9d5b4e490d04d3a9a73f76216e98c3)
+- [Lock 500 ada](https://preprod.cardanoscan.io/transaction/6c2dbcf9b0ba8c3fb3ba1b731f5b20057f33008ee1e98bef124c21776767617b)
+- [Claim](https://preprod.cardanoscan.io/transaction/8d2873d9aaffc5e3b2ef48eddf3ec53a9211240b10dd98372ac026f597d477b6)
+
 To repeat it, set up `off-chain/.env.local`, then run from `off-chain/`: `npm run bundle-blueprint && npx tsx scripts/preprod.ts`
