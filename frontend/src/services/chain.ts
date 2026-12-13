@@ -60,10 +60,28 @@ async function confirmed(txHash: string) {
   throw new Error("The transaction was submitted but is not confirmed yet. Check again in a minute.");
 }
 
+/** Turns raw wallet-extension errors into messages a user can act on. */
+function friendly(e: unknown): Error {
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/unauthorized request origin|context invalidated|enable\(\) first/i.test(msg)) {
+    current = null;
+    return new Error("Your wallet session expired. Refresh the page and reconnect your wallet.");
+  }
+  if (/declined|user rejected|user cancel/i.test(msg)) {
+    return new Error("You declined the signature, so nothing was sent.");
+  }
+  return e instanceof Error ? e : new Error(msg);
+}
+
 async function submit(parts: Parameters<typeof txBuilder.build>[0], wallet: BrowserWallet) {
-  const { tx } = await txBuilder.build(parts, { payer: wallet });
-  // partialSign = true: claim and recover spend a script UTxO, and Lace/Eternl reject a full sign for inputs they hold no key for.
-  const txHash = await wallet.submitTx(await wallet.signTx(tx, true));
+  let txHash: string;
+  try {
+    const { tx } = await txBuilder.build(parts, { payer: wallet });
+    // partialSign = true: claim and recover spend a script UTxO, and Lace/Eternl reject a full sign for inputs they hold no key for.
+    txHash = await wallet.submitTx(await wallet.signTx(tx, true));
+  } catch (e) {
+    throw friendly(e);
+  }
   await confirmed(txHash);
   return txHash;
 }
@@ -106,7 +124,7 @@ export async function disconnectWallet(): Promise<void> {
 export async function createCampaign(input: CreateCampaignInput): Promise<Campaign> {
   const { wallet, session } = requireWallet();
   const recovery = input.recovery ?? input.end + 30 * DAY;
-  const balance = BigInt(await wallet.getLovelace());
+  const balance = BigInt(await wallet.getLovelace().catch((e: unknown) => { throw friendly(e); }));
 
   const batches = campaignBatches(
     {
