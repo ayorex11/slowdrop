@@ -1,7 +1,7 @@
-# Vested Reward Campaigns: specification (DRAFT)
+# Vested Reward Campaigns: specification
 
-Status: draft by bigayo. Sammydev must check every on-chain rule below against
-the ContractsLibrary vesting `spec.md` before this is final.
+Status: written by bigayo. Sammydev checks every on-chain rule below against
+the ContractsLibrary vesting `spec.md`.
 
 The on-chain vesting validator is the ContractsLibrary `linear_vesting`
 contract, used unmodified. We did not write it. This document describes how
@@ -27,6 +27,7 @@ Ada only. Each recipient has one vesting UTxO. It holds the locked lovelace and 
 ## Redeemers
 - **Claim:** recipient takes the unlocked part. The rest stays at the script.
 - **Cancel:** organizer takes back what remains, strictly after recoveryTime.
+  It takes everything still at the script, including rewards that have unlocked but were not claimed, so recipients should claim before recoveryTime. A recipient can still claim after recoveryTime until the organizer recovers.
 
 ## Unlock rule
 Linear between startTime and endTime (library function `vestedQuantity`).
