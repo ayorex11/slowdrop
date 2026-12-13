@@ -61,7 +61,8 @@ async function confirmed(txHash: string) {
 
 async function submit(parts: Parameters<typeof txBuilder.build>[0], wallet: BrowserWallet) {
   const { tx } = await txBuilder.build(parts, { payer: wallet });
-  const txHash = await wallet.submitTx(await wallet.signTx(tx));
+  // partialSign = true: claim and recover spend a script UTxO, and Lace/Eternl reject a full sign for inputs they hold no key for.
+  const txHash = await wallet.submitTx(await wallet.signTx(tx, true));
   await confirmed(txHash);
   return txHash;
 }
